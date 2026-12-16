@@ -1,0 +1,22 @@
+{
+  "name": "torball-turniere",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/shared", "apps/server", "apps/web"],
+  "scripts": {
+    "dev:server": "npm run dev --workspace=apps/server",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "build": "npm run build --workspace=apps/server && npm run build --workspace=apps/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "oxlint && node scripts/pruefe-barrierefreiheit.mjs && node scripts/pruefe-geheimnisse.mjs --alle",
+    "test": "npm run test --workspaces --if-present",
+    "prepare": "node scripts/hooks-einrichten.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.2",
+    "oxlint": "^1.71.0",
+    "tsx": "^4.19.0",
+    "typescript": "~6.0.2"
+  }
+}

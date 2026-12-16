@@ -1,0 +1,34 @@
+# The app and its own database in two containers. installer/linux/einrichten-docker.sh builds both images
+# from the Linux package and writes the settings used here.
+services:
+  couchdb:
+    image: ${COMPOSE_PROJECT_NAME}-couchdb
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: ${COUCH_ADMIN_PASSWORD}
+      COUCHDB_SECRET: ${COUCH_SECRET}
+    volumes:
+      - couchdb-data:/opt/couchdb/data
+    # No ports: only the app reaches the database. The system's journal limits how long logs are kept.
+    logging: &journal
+      driver: journald
+  app:
+    image: ${COMPOSE_PROJECT_NAME}-app
+    pull_policy: never
+    restart: unless-stopped
+    depends_on: [couchdb]
+    environment:
+      COUCH_URL: http://couchdb:5984
+      COUCH_ADMIN_USER: admin
+      COUCH_ADMIN_PASSWORD: ${COUCH_ADMIN_PASSWORD}
+      PUBLIC_URL: ${PUBLIC_URL}
+      COOKIE_SECURE: ${COOKIE_SECURE}
+      SETUP_CODE: ${SETUP_CODE}
+      DEMO: ${DEMO}
+    ports:
+      - "${APP_PORT}:3200"
+    logging: *journal
+volumes:
+  couchdb-data:

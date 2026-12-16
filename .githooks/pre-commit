@@ -1,0 +1,4 @@
+#!/bin/sh
+# Prueft die vorgemerkten Dateien auf Zugangsdaten (scripts/pruefe-geheimnisse.mjs).
+# Eingerichtet ueber "npm install" (scripts/hooks-einrichten.mjs setzt core.hooksPath).
+exec node scripts/pruefe-geheimnisse.mjs

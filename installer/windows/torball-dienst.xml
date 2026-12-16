@@ -1,0 +1,26 @@
+<!-- WinSW configuration of the Torball-Turniere service. %BASE% is the folder of torball-dienst.exe.
+     Account LocalService: no rights beyond what the folder permissions give it (einrichten.ps1). -->
+<service>
+  <id>TorballTurniere</id>
+  <name>Torball-Turniere</name>
+  <description>Torball-Turniere: App-Server (Weboberfläche und Abgleich mit CouchDB)</description>
+  <executable>%BASE%\..\node\node.exe</executable>
+  <arguments>--env-file="%ProgramData%\Torball-Turniere\server.env" "%BASE%\..\app\main.js"</arguments>
+  <workingdirectory>%BASE%\..\app</workingdirectory>
+  <!-- Normal autostart, NOT delayed: delayed services start minutes after boot (lesson from the first
+       version). The dependency makes Windows start CouchDB first; WinSW restarts the app if CouchDB
+       was not ready yet (the server also waits up to a minute itself). -->
+  <startmode>Automatic</startmode>
+  <depend>Apache CouchDB</depend>
+  <serviceaccount>
+    <username>NT AUTHORITY\LocalService</username>
+  </serviceaccount>
+  <onfailure action="restart" delay="10 sec" />
+  <onfailure action="restart" delay="30 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <logpath>%ProgramData%\Torball-Turniere\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>5120</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

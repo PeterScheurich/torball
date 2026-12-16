@@ -1,0 +1,330 @@
+/* look.ts sets data-theme etc. on <html> from the settings of the person. Text always in full contrast; nothing is told by colour alone. */
+:root {
+  color-scheme: light dark;
+  /* Palette of the first version; borders of input fields are darker than there (3:1 is required). */
+  --bg: #ffffff;
+  --panel: #f4f3ec;
+  --text: #1f2028;
+  --line: #dddce0;
+  --accent: #2a7330;
+  --accent-text: #ffffff;
+  --danger: #a1233b;
+  --focus: #0b5fff;
+  --left: #0b5fff;
+  --right: #8a3ffc;
+  --border: #77757f;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 100%;
+  line-height: 1.5;
+  --cell: 0.375rem;
+  --control: 2.75rem;
+  --content: 60rem;
+  /* A scrollbar that comes and goes must not push the page sideways. */
+  scrollbar-gutter: stable;
+}
+/* No white flash before the script runs. */
+@media screen and (prefers-color-scheme: dark) { :root:not([data-theme]) { --bg: #16171d; } }
+/* Only on the screen: paper is white, with its own type size. */
+@media screen {
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #16171d;
+    --panel: #1f2028;
+    --text: #e5e4e7;
+    --line: #3a3c48;
+    --accent: #66bb6a;
+    --accent-text: #16171d;
+    --danger: #f28b9d;
+    --focus: #7fb2ff;
+    --border: #7d808f;
+    --left: #7fb2ff;
+    --right: #c9a2ff;
+  }
+  :root[data-font-size="small"] { font-size: 87.5%; }
+  :root[data-font-size="large"] { font-size: 120%; }
+  :root[data-font-size="huge"] { font-size: 150%; }
+  :root[data-spacing="tight"] { line-height: 1.35; --cell: 0.125rem; --control: 2.25rem; }
+  :root[data-spacing="wide"] { line-height: 1.8; --cell: 0.75rem; --control: 3.25rem; }
+  :root[data-width="narrow"] { --content: 42rem; }
+  :root[data-width="wide"] { --content: 87.5rem; }
+  :root[data-width="full"] { --content: none; }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+#root { max-width: var(--content); margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; min-height: 100vh; box-sizing: border-box; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Headings only take the focus so that they are announced; they are no controls. */
+h1:focus-visible, h2:focus-visible, h3:focus-visible, h4:focus-visible { outline: none; }
+h1 { font-size: 1.75rem; margin: 1rem 0; }
+h2 { font-size: 1.35rem; margin: 1.25rem 0 0.75rem; }
+h3 { font-size: 1.1rem; margin: 1.25rem 0 0.5rem; }
+
+.skip-link { position: absolute; left: -999px; top: 0.5rem; background: var(--bg); padding: 0.5rem 1rem; }
+.skip-link:focus { left: 0.5rem; z-index: 10; }
+
+.app-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 1.75rem 0 1rem; border-bottom: 1px solid var(--line); }
+.app-header nav { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; }
+.app-header nav a { white-space: nowrap; font-weight: 600; padding: 0.375rem 0.5rem; border-radius: 4px; color: var(--text); text-decoration: none; }
+.app-header nav a:hover { text-decoration: underline; }
+.app-header nav a.active { background: var(--panel); color: var(--accent); text-decoration: underline; }
+.brand img { border-radius: 50%; }
+.app-header nav a.icon { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 2.5rem; min-height: 2.75rem; padding: 0.375rem; }
+.icon svg { width: 1.5rem; height: 1.5rem; }
+
+/* Menus lie over the page: opening one moves nothing. The header asks for its own width in rem, so
+   large type counts as little room; then the panel takes the whole width below the header. */
+.app-header { container-type: inline-size; position: relative; z-index: 5; }
+.menu { position: relative; }
+.menu-button { min-height: 2.75rem; padding: 0.375rem 0.5rem; background: transparent; color: var(--text); border: 0; font-weight: 600; white-space: nowrap; }
+.menu-button.icon { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; }
+.menu-button:hover { text-decoration: underline; }
+.menu-button.active, .menu-button[aria-expanded="true"] { background: var(--panel); color: var(--accent); }
+.menu-button.active { text-decoration: underline; }
+.menu-panel { position: absolute; top: calc(100% + 0.25rem); left: 0; z-index: 6; box-sizing: border-box; min-width: 14rem; padding: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); }
+.menu-panel:not([hidden]) { display: grid; gap: 0.5rem; }
+.menu-panel.end { left: auto; right: 0; width: max-content; }
+.app-header nav .menu-panel a { display: flex; align-items: center; min-height: 2.75rem; box-sizing: border-box; }
+.look-choice { display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
+.look-choice label { white-space: nowrap; }
+.look-choice select { flex: 0 1 13rem; min-width: 0; }
+.menu-panel.end { grid-template-columns: minmax(0, 1fr); }
+/* The name of a symbol, for the mouse and for the keyboard. Above it: a pointer covers what is below its
+   tip, a large one a lot of it. The header keeps the room for it free. */
+.icon { position: relative; }
+.icon[data-tip]:not([aria-expanded="true"]):is(:hover, :focus-visible)::after { content: attr(data-tip); position: absolute; bottom: calc(100% - 0.375rem); left: 50%; transform: translateX(-50%); z-index: 7; line-height: 1.4; padding: 0.125rem 0.5rem; background: var(--text); color: var(--bg); border-radius: 4px; font-size: 0.95rem; font-weight: 400; white-space: nowrap; pointer-events: none; }
+@container (max-width: 40rem) {
+  .menu { position: static; }
+  .menu-panel, .menu-panel.end { top: 100%; left: 0; right: 0; width: auto; }
+}
+.logo-dark { display: none; }
+[data-theme="dark"] .logo-dark { display: inline; }
+[data-theme="dark"] .logo-light { display: none; }
+.brand { display: inline-flex; align-items: center; gap: 0.625rem; font-weight: 700; font-size: 1.25rem; color: var(--text); text-decoration: none; }
+a { color: var(--accent); }
+
+button, .button-link {
+  display: inline-block;
+  min-height: var(--control);
+  padding: calc(var(--control) / 2 - 0.875rem) 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+.button-secondary { background: transparent; color: var(--accent); }
+.button-delete { background: transparent; color: var(--danger); border-color: var(--danger); min-height: 2.25rem; padding: 0.125rem 0.625rem; }
+
+.field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.75rem; }
+.field label { font-weight: 600; }
+.field:has(input:required, select:required) > label::after { content: " *"; }
+input, select, textarea { font: inherit; padding: calc(var(--control) / 2 - 0.875rem) 0.5rem; min-height: var(--control); border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text); }
+
+.narrow { max-width: 26rem; }
+.inline-form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
+.inline-form .field { margin-bottom: 0; }
+
+.list { padding-left: 1.25rem; }
+.list li { margin: 0.375rem 0; }
+.cell-list { margin: 0; padding-left: 1.125rem; }
+
+.error { color: var(--danger); font-weight: 600; }
+.notice { min-height: 1.5em; margin: 0.5rem 0; }
+/* At the end of a long part of a page, but in view while anything of that part is. */
+.notice-bottom { position: sticky; bottom: 0; }
+.notice-bottom .notice { width: fit-content; padding: 0.25rem 0.75rem; }
+.notice-bottom .notice:not(:empty) { background: var(--panel); border: 1px solid var(--line); }
+.notice-bottom .notice:empty { border: 1px solid transparent; }
+
+.demo-note { margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; background: var(--panel); border-left: 0.375rem solid var(--focus); }
+/* At the lower edge: it appears without moving what somebody is working on. */
+.update-notice { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; padding: 0.75rem; background: var(--panel); border: 1px solid var(--border); border-left: 0.375rem solid var(--accent); }
+.update-notice p { margin: 0; flex: 1 1 18rem; }
+html:has(.update-notice) { scroll-padding-bottom: 9rem; }
+.sync { margin: 0.5rem 0 1rem; }
+.sync p { margin: 0; padding: 0.5rem 0.75rem; border-left: 0.375rem solid var(--border); background: var(--panel); }
+.sync .sync-ok { border-left-color: var(--accent); }
+.sync .sync-rejected { border-left-color: var(--danger); margin-top: 0.5rem; }
+
+.scoreboard .score { font-size: clamp(1.5rem, 5vw, 2.75rem); margin: 0.25rem 0; }
+.control-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; }
+.control-grid button { min-height: 3.5rem; font-size: 1.1rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.lock-notice p:not(.notice) { padding: 0.5rem 0.75rem; border-left: 0.375rem solid var(--danger); background: var(--panel); margin: 0.5rem 0; }
+.code-display { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.05em; }
+
+.table-wrapper { overflow-x: auto; }
+.data-table, .form-table { border-collapse: collapse; margin: 0.5rem 0 1rem; }
+.data-table th, .data-table td { padding: var(--cell) 0.625rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.data-table thead th { border-bottom-width: 2px; }
+/* Equal, fixed columns where rows are edited: a longer name must not move the others. */
+.data-table.even { table-layout: fixed; width: 100%; min-width: 45rem; overflow-wrap: anywhere; }
+.form-table th { text-align: left; font-weight: 600; padding: 0.25rem 1rem 0.25rem 0; }
+.form-table td { padding: calc(var(--cell) * 2 / 3) 0; }
+.group-table select { width: 9rem; min-width: 0; }
+.form-table input[type="number"] { width: 6rem; }
+/* Long options and words must not push the page wider than the window, whatever the type size. */
+/* Nothing can be entered here: grey, with a broken line. The text stays at full contrast, it is still read. */
+:is(input:not([type="checkbox"], [type="radio"]), select, textarea):is(:disabled, [readonly]) { border-style: dashed; background: color-mix(in srgb, var(--text) 12%, var(--bg)); color: var(--text); opacity: 1; }
+:is(input, select, textarea):disabled { cursor: not-allowed; }
+select { max-width: 100%; }
+.field { max-width: 100%; }
+.form-table { overflow-wrap: anywhere; hyphens: auto; }
+.form-table input[type="number"] { max-width: 100%; }
+.plain-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.score-inputs { display: inline-flex; gap: 0.375rem; align-items: center; }
+.score-inputs input { width: 3.25rem; text-align: center; appearance: textfield; }
+.score-inputs input::-webkit-inner-spin-button { display: none; }
+button.small { min-height: 2.25rem; padding: 0.125rem 0.5rem; font-size: 0.9rem; }
+.warning { font-weight: 600; }
+.squad { margin: 0.25rem 0 0.75rem 1rem; }
+.squad summary { cursor: pointer; min-height: 2rem; }
+.field-narrow input { width: 5rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.link-field { width: min(100%, 36rem); }
+td.actions { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+/* Fixed columns: they must not move when a text in the table changes. */
+.form-table { width: 100%; max-width: 36rem; table-layout: fixed; }
+.form-table th { width: 42%; box-sizing: border-box; }
+.with-error { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: center; }
+.with-error .error { flex: 1 1 8rem; margin: 0; line-height: 1.25; }
+.rank { list-style: none; padding: 0; margin: 0.5rem 0; max-width: 36rem; }
+.rank li { display: flex; gap: 0.5rem; align-items: center; padding: var(--cell) 0; border-bottom: 1px solid var(--line); }
+.rank li > span { flex: 1; }
+.form-table input:not([type="number"]), .form-table select { width: 100%; box-sizing: border-box; }
+
+.button-link { text-decoration: none; }
+/* Looks like a link next to links, but is a button. */
+.button-plain { background: transparent; border-color: transparent; color: var(--accent); text-decoration: underline; padding: 0; font-weight: 400; min-height: 2.25rem; }
+
+.tournament-head h1 { margin-bottom: 0.25rem; }
+.tournament-head p { margin: 0 0 1rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--line); margin: 1rem 0; }
+.tabs a { padding: 0.5rem 1rem; margin-bottom: -1px; border-bottom: 3px solid transparent; border-radius: 4px 4px 0 0; font-weight: 600; color: var(--text); text-decoration: none; }
+.tabs a:hover { background: var(--panel); }
+.tabs a.active { border-bottom-color: var(--accent); background: var(--panel); font-weight: 700; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0.25rem 1rem 1rem; margin: 1rem 0; }
+.panel h3 { margin-top: 0.75rem; }
+.hint-box { padding: 0.5rem 0.75rem; border-left: 0.375rem solid var(--danger); background: var(--panel); font-weight: 600; }
+.hint-box p { margin: 0 0 0.5rem; }
+.wizard-actions, .dialog-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 1rem; }
+
+.list-search { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; }
+.list-search label { font-weight: 600; }
+.card-list { list-style: none; padding: 0; }
+.card-list li { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: baseline; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+.card-list .when { flex: 0 0 6rem; }
+.card-list .where { flex: 0 1 12rem; overflow-wrap: anywhere; }
+.card-list span:empty { display: none; }
+@media (min-width: 48rem) { .card-list span:empty { display: inline; } }
+.card-list a { font-weight: 600; font-size: 1.1rem; flex: 1 1 14rem; }
+
+.team-list { padding-left: 1.75rem; }
+.team-list > li { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.team-list .button-delete { min-height: 2.75rem; }
+
+.data-table { width: 100%; }
+.schedule { table-layout: fixed; width: 100%; overflow-wrap: break-word; }
+.schedule .team-a { text-align: right; }
+.schedule .score-cell { text-align: center; white-space: nowrap; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+.note { display: block; font-size: 0.9rem; }
+
+[aria-invalid="true"] { border: 2px solid var(--danger); }
+dialog { max-width: min(32rem, calc(100vw - 2rem)); border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); padding: 0.5rem 1.25rem; }
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+details > summary { cursor: pointer; padding: 0.5rem 0; font-weight: 600; }
+.lock-notice .notice { min-height: 0; margin: 0; }
+
+.helper-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+.helper-links .panel { margin: 0; min-width: 0; }
+.helper-links h4 { margin: 0.75rem 0 0.25rem; font-size: 1.1rem; }
+.helper-links .link-field { width: 100%; }
+.helper-links p { overflow-wrap: anywhere; }
+.helper-code { font-family: ui-monospace, Consolas, monospace; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.05em; margin: 0; }
+.qr-code { min-height: 14.5rem; margin: 0.75rem 0; }
+.qr-code img { display: block; background: #fff; border-radius: 6px; margin-bottom: 0.5rem; }
+.sync .hint-box p { border: 0; padding: 0; background: none; margin-bottom: 0.5rem; }
+input[type="checkbox"] { width: 1.5rem; height: 1.5rem; min-height: 0; accent-color: var(--accent); flex: none; }
+.form-table input[type="checkbox"] { width: 1.5rem; }
+.check { display: flex; gap: 0.75rem; align-items: flex-start; margin: 0.75rem 0; }
+.check label { font-weight: 600; }
+.card-list strong { font-size: 1.1rem; flex: 1 1 14rem; }
+.schedule input[type="time"] { min-width: 7rem; }
+.schedule td:first-child input { width: 4rem; }
+.place { display: flex; align-items: center; gap: 0.25rem; }
+.drag-handle { display: grid; place-items: center; width: 2.25rem; height: 2.75rem; font-size: 1.5rem; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dragged { background: var(--panel); outline: 2px dashed var(--accent); outline-offset: -2px; }
+.dragged .drag-handle { cursor: grabbing; }
+.drop-above td { box-shadow: inset 0 4px 0 var(--accent); }
+.drop-below td { box-shadow: inset 0 -4px 0 var(--accent); }
+.team-list.plain { list-style: none; padding-left: 0; }
+.team-list summary { padding: 0.25rem 0; }
+label.check { font-weight: 600; align-items: center; min-height: 2.75rem; margin: 0; align-self: flex-end; }
+.data-table .note { display: block; }
+
+.log-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+
+/* Public page and printouts */
+.facts { margin: 0.5rem 0 1rem; }
+.facts > div { display: flex; flex-wrap: wrap; gap: 0 1rem; padding: 0.25rem 0; border-bottom: 1px solid var(--line); }
+.facts dt { font-weight: 600; flex: 0 1 18rem; }
+.facts dd { margin: 0; flex: 1 1 12rem; }
+.facts dd, .free-text { white-space: pre-line; overflow-wrap: anywhere; }
+.print-head { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; }
+.print-head > div:first-child { flex: 1 1 20rem; }
+.print-qr { width: 13rem; overflow-wrap: anywhere; font-size: 0.9rem; }
+.signatures { display: flex; flex-wrap: wrap; gap: 1rem; padding-top: 3.5rem; }
+.signatures p { flex: 1 1 10rem; border-top: 1px solid var(--text); padding-top: 0.25rem; }
+@media print {
+  /* Paper is white, whatever the screen shows. */
+  :root { color-scheme: light; --bg: #fff; --panel: #fff; --text: #000; --line: #999; --accent: #000; --danger: #000; --border: #777; font-size: 10.5pt; }
+  .app-header, .skip-link, .tabs, .no-print, .qr-code a, .sync { display: none !important; }
+  #root { max-width: none; padding: 0; display: block; }
+  .table-wrapper { overflow: visible; }
+  tr, .facts > div, .signatures, .print-head { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  .print-page + .print-page { break-before: page; }
+  a { color: #000; text-decoration: none; }
+  .qr-code { min-height: 0; margin: 0; }
+  .qr-code img { width: 8rem; height: 8rem; margin: 0; }
+}
+@page { margin: 15mm; }
+
+ul.now { list-style: none; margin: 0 0 1rem; padding: 0.25rem 0.75rem; border-left: 4px solid var(--accent); font-size: 1.1rem; }
+.games .score-cell { text-align: center; }
+@media (max-width: 30rem) { .games th, .games td { padding: 0.375rem 0.25rem; font-size: 0.95rem; } .games thead th { font-size: 0.85rem; } .games .team { overflow-wrap: anywhere; hyphens: auto; } }
+.nowrap { white-space: nowrap; }
+@media print { .report th, .report td { padding-block: 0.125rem; } }
+
+.help p { max-width: 42rem; }
+
+.edit-row > td { background: var(--panel); padding: 0.75rem 1rem; }
+.panel-toggle { margin-top: 0.75rem; }
+
+.app-footer { margin-top: auto; padding: 2.5rem 0 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; justify-content: center; }
+.app-footer a { display: inline-flex; align-items: center; min-height: 2.25rem; }
+.unreviewed { margin-top: 2.5rem; }
+
+.look-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 2rem; }
+.look-form .wide { grid-column: 1 / -1; }
+.look-preview { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 0.25rem 1rem; }
+.colour { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: center; margin-bottom: 0.75rem; }
+.colour legend { font-weight: 600; }
+.colour input[type="color"] { width: 4rem; padding: 0.25rem; }
+.colour input:not([type="color"]) { width: 7rem; font-family: ui-monospace, Consolas, monospace; }
+.own-theme { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+.own-theme strong { flex: 1 1 8rem; }
+.swatches { display: inline-flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.swatches span { width: 1.5rem; height: 1.5rem; }
+/* Room for two lines, so that another mode moves nothing below. */
+.template-hint { min-height: 3.2em; margin-top: 0; }

@@ -197,6 +197,34 @@ test("settings, mail, backup and emergency access", { skip: !enabled }, async (t
     await assert.rejects(writeBackup(couch, "tttest_p_", again), "an existing file is never overwritten");
   });
 
+  await t.test("a copy keeps the sign-ins and settings of this installation", async () => {
+    const other = createStore(couch, "tttest_p_");
+    const fromBackup = (await other.userByEmail("mia@example.org"))!;
+    const admin = (await other.get<UserDoc>("user:first"))!;
+    // The same person has another id here, and an account that is only here does not get in the way.
+    await couch.request("DELETE", `/tttest_p_system/${fromBackup._id}?rev=${fromBackup._rev}`);
+    await couch.request("PUT", "/tttest_p_system/user:here", { docType: "user", email: "mia@example.org", name: "M", globalRole: "user", passwordHash: "hash-here", totp: { secret: "S", lastStep: 1 }, createdAt: "x" });
+    await couch.request("PUT", "/tttest_p_system/user:only-here", { docType: "user", email: "only@example.org", name: "O", globalRole: "user", passwordHash: "x", createdAt: "x" });
+    const before = await couch.get("/tttest_p_system/settings:site");
+    await couch.request("PUT", "/tttest_p_system/settings:site", { ...before, docType: "settings", value: { publicUrl: "https://demo.example.org" } });
+
+    assert.deepEqual(await restoreBackup(couch, "tttest_p_", file, { asCopy: true }), { keptSignIns: 2 });
+    const mia = (await other.userByEmail("mia@example.org"))!;
+    assert.deepEqual([mia._id, mia.name, mia.passwordHash, mia.totp?.secret], [fromBackup._id, "Mia", "hash-here", "S"]);
+    assert.equal((await other.get<UserDoc>("user:first"))?.passwordHash, admin.passwordHash);
+    assert.equal(await other.userByEmail("only@example.org"), null);
+    assert.deepEqual((await couch.get("/tttest_p_system/settings:site"))?.value, { publicUrl: "https://demo.example.org" });
+
+    // Without it everything is as in the backup; into an empty installation the foreign settings do not come along.
+    await restoreBackup(couch, "tttest_p_", file);
+    assert.equal((await other.userByEmail("mia@example.org"))?.passwordHash, fromBackup.passwordHash);
+    assert.notEqual((await couch.get("/tttest_p_system/settings:site"))?.value?.publicUrl, "https://demo.example.org");
+    for (const d of (await couch.request<string[]>("GET", "/_all_dbs")).filter((x) => x.startsWith("tttest_p_"))) await couch.request("DELETE", `/${d}`);
+    await restoreBackup(couch, "tttest_p_", file, { asCopy: true });
+    assert.equal(await couch.get("/tttest_p_system/settings:site"), null);
+    assert.equal((await other.userByEmail("mia@example.org"))?.passwordHash, fromBackup.passwordHash);
+  });
+
   await t.test("a cut-off or foreign file changes nothing", async () => {
     const whole = gunzipSync(readFileSync(file)).toString();
     const bad = join(folder, "bad.gz");

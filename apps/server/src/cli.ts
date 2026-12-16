@@ -15,9 +15,12 @@ const HELP = `Befehle:
       Schreibt alle Konten, Einstellungen und Turniere in eine Datei.
       Die Datei enthält Zugangsdaten. Bewahre sie so sicher auf wie ein Passwort.
 
-  einspielen --datei=PFAD [--ersetzen]
+  einspielen --datei=PFAD [--ersetzen] [--als-kopie]
       Stellt den Stand aus einer Sicherung wieder her. Die App darf dabei nicht laufen.
       Gibt es schon Daten, ist --ersetzen nötig. Der bisherige Stand wird vorher gesichert.
+      --als-kopie: für eine Sicherung aus einer anderen Installation. Die Einstellungen hier bleiben
+      (Adresse, E-Mail-Versand, Impressum). Konten, die es hier mit derselben E-Mail-Adresse schon
+      gibt, behalten ihr Passwort und ihre Zwei-Faktor-Anmeldung.
 
   notzugang [--email=ADRESSE] [--zwei-faktor-aus]
       Für einen Administrator, der sich nicht mehr anmelden kann: gibt einen Link aus,
@@ -33,6 +36,7 @@ async function main() {
       ordner: { type: "string" },
       datei: { type: "string" },
       ersetzen: { type: "boolean" },
+      "als-kopie": { type: "boolean" },
       email: { type: "string" },
       "zwei-faktor-aus": { type: "boolean" },
       hilfe: { type: "boolean" },
@@ -72,7 +76,9 @@ async function main() {
       console.log("Zuerst sichere ich den bisherigen Stand.");
       await backup(dirname(file), `vor-dem-einspielen-${backupFileName()}`);
     }
-    await restoreBackup(couch, cfg.dbPrefix, file);
+    const asCopy = !!values["als-kopie"];
+    const { keptSignIns } = await restoreBackup(couch, cfg.dbPrefix, file, { asCopy });
+    if (asCopy) console.log(`Die Einstellungen dieser Installation sind geblieben. Konten mit bisherigem Passwort: ${keptSignIns}.`);
     console.log(`Wiederhergestellt: Stand vom ${when(info.createdAt)}, Turniere: ${info.tournaments}.\nAlle müssen sich neu anmelden. Du kannst die App jetzt starten.`);
   }
 

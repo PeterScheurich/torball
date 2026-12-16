@@ -14,6 +14,7 @@ import { pipeline } from "node:stream/promises";
 import { createGunzip, createGzip } from "node:zlib";
 import { isTournamentId } from "@tt/shared";
 import type { Couch } from "./couch.ts";
+import { createStore, type UserDoc } from "./store.ts";
 
 const FORMAT = "torball-turniere-backup";
 const VERSION = 1;
@@ -105,9 +106,21 @@ export async function checkBackup(file: string) {
   return { createdAt, docs, tournaments: dbs - 1 };
 }
 
-/** Removes what is there and puts the backup in its place. The app must not run meanwhile. */
-export async function restoreBackup(couch: Couch, prefix: string, file: string) {
+/** How somebody signs in. */
+const signIn = ({ passwordHash, totp, totpPending, failedLogins, cooldownUntil }: UserDoc) => ({ passwordHash, totp, totpPending, failedLogins, cooldownUntil });
+const SETTINGS = "settings:site";
+
+/**
+ * Removes what is there and puts the backup in its place. The app must not run meanwhile.
+ * asCopy: the backup comes from ANOTHER installation. This one then keeps its settings (address, mail,
+ * legal notice), and accounts that exist here with the same e-mail address keep their password and second factor.
+ */
+export async function restoreBackup(couch: Couch, prefix: string, file: string, { asCopy = false } = {}) {
   await checkBackup(file);
+  const store = createStore(couch, prefix);
+  const system = `/${prefix}system`;
+  const known = asCopy && (await couch.get(system)) ? (await store.findAll<UserDoc>({ docType: "user" })).filter((u) => u.passwordHash) : [];
+  const ownSettings = asCopy ? await couch.get(`${system}/${SETTINGS}`) : null;
   for (const name of await databases(couch, prefix)) await couch.request("DELETE", `/${prefix}${name}`);
   let db = "";
   let batch: unknown[] = [];
@@ -129,5 +142,20 @@ export async function restoreBackup(couch: Couch, prefix: string, file: string) 
     }
   }
   await flush();
+
+  let kept = 0;
+  if (asCopy) {
+    await store.init();
+    for (const u of await store.findAll<UserDoc>({ docType: "user" })) {
+      const here = known.find((k) => k.email === u.email);
+      if (!here) continue;
+      await couch.request("PUT", `${system}/${u._id}`, { ...u, ...signIn(here) });
+      kept++;
+    }
+    const theirs = await couch.get(`${system}/${SETTINGS}`);
+    if (ownSettings) await couch.request("PUT", `${system}/${SETTINGS}`, { ...ownSettings, _rev: theirs?._rev });
+    else if (theirs) await couch.request("DELETE", `${system}/${SETTINGS}?rev=${theirs._rev}`);
+  }
   // The validation rules of the tournaments come back with the next start (main.ts).
+  return { keptSignIns: kept };
 }

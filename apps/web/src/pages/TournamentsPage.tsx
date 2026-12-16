@@ -6,6 +6,15 @@ import { PageHeading } from "../components/PageHeading.tsx";
 import { TournamentList } from "../components/TournamentList.tsx";
 import { t } from "../i18n.ts";
 
+interface PublicEntry {
+  id: string;
+  name: string;
+  date?: string;
+  venue?: string;
+  closed: boolean;
+  started?: boolean;
+}
+
 export function TournamentsPage() {
   const [list, setList] = useState<TournamentSummary[] | null>(() => {
     const cached = localStorage.getItem("tt-tournaments");
@@ -13,6 +22,9 @@ export function TournamentsPage() {
   });
   const { me } = useAuth();
   const [error, setError] = useState<string | null>(null);
+
+  // Public tournaments of others: without them, signing in would make what every guest sees disappear.
+  const [publicOnes, setPublicOnes] = useState<PublicEntry[]>([]);
 
   const load = () =>
     api<TournamentSummary[]>("GET", "/tournaments")
@@ -24,7 +36,10 @@ export function TournamentsPage() {
 
   useEffect(() => {
     void load();
+    // Only an addition: without a connection the part is simply missing, the own list says why.
+    api<PublicEntry[]>("GET", "/public/tournaments").then(setPublicOnes, () => {});
   }, []);
+  const others = list ? publicOnes.filter((p) => !list.some((own) => own.id === p.id)) : [];
 
   return (
     <>
@@ -57,6 +72,13 @@ export function TournamentsPage() {
       <p>
         <Link to="/papierkorb">{t.trash.title}</Link>
       </p>
+      {others.length > 0 && (
+        <section aria-labelledby="other-tournaments">
+          <h2 id="other-tournaments">{t.tournaments.others}</h2>
+          <p>{t.tournaments.othersIntro}</p>
+          <TournamentList below={t.tournaments.others} entries={others.map((x) => ({ ...x, to: `/oeffentlich/${x.id}`, notes: [] }))} />
+        </section>
+      )}
       {error && <p role="alert" className="error">{error}</p>}
     </>
   );

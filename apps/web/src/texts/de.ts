@@ -170,7 +170,10 @@ export const de = {
   },
   tournaments: {
     title: "Turniere",
-    none: "Noch keine Turniere.",
+    none: "Du hast noch keine Turniere. Lege eines an, oder lass dir eines freigeben.",
+    others: "Weitere öffentliche Turniere",
+    othersIntro: "Diese Turniere haben andere veröffentlicht. Du kannst sie ansehen, aber nicht ändern.",
+    searchIn: (part: string) => `${part} durchsuchen`,
     create: "Neues Turnier",
     name: "Name des Turniers",
     date: "Datum",

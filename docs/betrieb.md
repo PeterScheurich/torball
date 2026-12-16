@@ -31,6 +31,9 @@ Auf dem Server gibt es danach den Befehl `torball-turniere`:
   regelmäßig auch woandershin.
 - `torball-turniere einspielen --datei=PFAD --ersetzen` stellt einen Stand wieder her. Der bisherige wird
   vorher gesichert.
+- Kommt die Sicherung aus einer anderen Installation, etwa Produktion in die Demo, ergänze `--als-kopie`. Adresse,
+  E-Mail-Versand und Impressum bleiben dann, und Konten mit derselben E-Mail-Adresse behalten ihr Passwort. Alles
+  andere wird ersetzt, auch Konten, die es nur hier gibt.
 - `torball-turniere notzugang` zeigt einem Administrator einen Link für ein neues Passwort, mit
   `--zwei-faktor-aus` auch ohne Authenticator-App.
 - `torball-turniere status` und `torball-turniere protokoll` zeigen, ob die App läuft und was sie meldet.
@@ -96,16 +99,21 @@ vorhandene CouchDB bleibt unberührt. Im selben Linux-Paket liegt dafür ein zwe
   Einen Rückfall auf die alte Version gibt es hier nicht, auch keine nächtliche Sicherung.
 - Danach gibt es einen Befehl mit dem Namen der Installation, zum Beispiel `torball-demo ps` und
   `torball-demo logs app`. Er reicht alles an `docker compose` weiter.
+- Eine Sicherung einspielen: die App mit `torball-demo stop app` anhalten, dann
+  `torball-demo run --rm -T --user root -v /ORDNER:/daten app node cli.js einspielen --datei=/daten/DATEI --ersetzen --als-kopie`
+  und wieder `torball-demo start app`. So geprüft am 16.12.2026, noch ohne `--als-kopie`.
 - In einem Proxmox-Container müssen unter „Optionen“, „Funktionen“ die Haken `Nesting` und `keyctl` gesetzt sein.
 
-**Noch nicht gelaufen:** Auf dem Entwicklungsrechner gibt es kein Docker. Geprüft sind das Paket, die Syntax
-des Skripts und die Demo-Kennzeichnung in der App.
+Die erste Einrichtung lief am 16.12.2026 auf Debian 13 in einem Proxmox-Container. Noch nicht erprobt sind das
+Aktualisieren und Ubuntu.
 
 ## Öffentlicher Spiegel
 
 `node scripts/export-oeffentlich.mjs <Zielordner>`
 
-Der Zielordner ist ein eigenes Git-Repository, also der Checkout des öffentlichen Spiegels. Das
+Der Zielordner ist ein eigenes Git-Repository, also der Checkout des öffentlichen Spiegels: lokal
+`Torball-GitHub` neben diesem Ordner, auf dem internen Git-Server das private Repository `Torball`. Von dort geht
+es über einen Push-Spiegel nach GitHub. Commits dort nur mit der noreply-Adresse von GitHub. Das
 Skript schreibt den **committeten** Stand dieses Repositories dorthin. Vorher prüft es:
 
 - die Geheimnis-Prüfung dieses Repositories;

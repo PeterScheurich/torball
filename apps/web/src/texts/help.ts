@@ -34,7 +34,7 @@ const de: Help = {
         "Wähle auf der Seite „Turniere“ den Knopf „Neues Turnier anlegen“. Das Programm führt dich durch Name und Datum, Regeln, Mannschaften und Spielplan. Du kannst jederzeit aufhören und später weitermachen.",
         "Am Anfang entscheidest du, was dieses Turnier nutzt: die Einteilung der Schiedsrichter und das digitale Protokoll. Was du nicht brauchst, erscheint auch nicht. In der Übersicht lässt sich das später ändern.",
         "Die Übersicht zeigt immer, was als Nächstes zu tun ist. „Turnier prüfen“ sucht nach Auffälligkeiten, zum Beispiel doppelten Trikotnummern. Das sind nur Hinweise, entscheiden kannst du selbst.",
-        "Die Liste zeigt zuerst, was heute stattfindet, schon Ergebnisse hat oder noch abgeschlossen werden muss, dann geplante Turniere. Abgeschlossene stehen darunter nach Jahren. Ein Turnier wandert dorthin, sobald die Turnierleitung es in der Übersicht abschließt.",
+        "Die Liste zeigt zuerst, was heute stattfindet, schon Ergebnisse hat oder noch abgeschlossen werden muss, dann geplante Turniere. Abgeschlossene stehen darunter nach Jahren. Ein Turnier wandert dorthin, sobald die Turnierleitung es in der Übersicht abschließt. Unter „Weitere öffentliche Turniere“ findest du, was andere veröffentlicht haben. Ändern kann ein Turnier nur, wer dafür freigegeben ist, das gilt auch für Manager.",
       ],
     },
     regeln: {
@@ -205,7 +205,7 @@ const en: Help = {
         "On the page “Tournaments”, choose “Create new tournament”. The program guides you through name and date, rules, teams and schedule. You can stop at any time and continue later.",
         "At the start you decide what this tournament uses: referee assignments and the digital match record. What you do not need does not appear. You can change this later in the overview.",
         "The overview always shows what to do next. “Check tournament” looks for anything unusual, such as duplicate shirt numbers. These are only hints, the decision is yours.",
-        "The list first shows what takes place today, already has results or still has to be closed, then planned tournaments. Closed ones follow below by year. A tournament moves there as soon as its management closes it in the overview.",
+        "The list first shows what takes place today, already has results or still has to be closed, then planned tournaments. Closed ones follow below by year. A tournament moves there as soon as its management closes it in the overview. Under “Other public tournaments” you find what others have published. Only people with access to a tournament can change it, and that goes for managers too.",
       ],
     },
     regeln: {
@@ -376,7 +376,7 @@ const fr: Help = {
         "Sur la page « Tournois », choisissez « Créer un nouveau tournoi ». Le programme vous guide : nom et date, règles, équipes et calendrier. Vous pouvez vous arrêter à tout moment et continuer plus tard.",
         "Au début, vous décidez de ce que ce tournoi utilise : désignation des arbitres et feuille de match numérique. Ce dont vous n'avez pas besoin n'apparaît pas. Vous pouvez le changer plus tard dans l'aperçu.",
         "L'aperçu montre toujours la prochaine étape. « Vérifier le tournoi » cherche des anomalies, par exemple des numéros de maillot en double. Ce ne sont que des indications, c'est vous qui décidez.",
-        "La liste montre d'abord ce qui a lieu aujourd'hui, a déjà des résultats ou doit encore être clôturé, puis les tournois prévus. Les tournois clôturés suivent par année. Un tournoi y passe dès que sa direction le clôture dans l'aperçu.",
+        "La liste montre d'abord ce qui a lieu aujourd'hui, a déjà des résultats ou doit encore être clôturé, puis les tournois prévus. Les tournois clôturés suivent par année. Un tournoi y passe dès que sa direction le clôture dans l'aperçu. Sous « Autres tournois publics », vous trouvez ce que d'autres ont publié. Seules les personnes ayant accès à un tournoi peuvent le modifier, cela vaut aussi pour les gestionnaires.",
       ],
     },
     regeln: {
@@ -547,7 +547,7 @@ const it: Help = {
         "Nella pagina «Tornei» scegli «Crea un nuovo torneo». Il programma ti guida attraverso nome e data, regole, squadre e calendario. Puoi fermarti in qualsiasi momento e continuare più tardi.",
         "All'inizio decidi che cosa usa questo torneo: designazione degli arbitri e referto digitale. Quello che non ti serve non compare. Puoi cambiarlo più tardi nella panoramica.",
         "La panoramica mostra sempre il prossimo passo. «Controlla il torneo» cerca particolarità, per esempio numeri di maglia doppi. Sono solo indicazioni, decidi tu.",
-        "L'elenco mostra prima ciò che si svolge oggi, ha già risultati o va ancora chiuso, poi i tornei in programma. Quelli chiusi seguono divisi per anno. Un torneo passa lì quando la direzione lo chiude nella panoramica.",
+        "L'elenco mostra prima ciò che si svolge oggi, ha già risultati o va ancora chiuso, poi i tornei in programma. Quelli chiusi seguono divisi per anno. Un torneo passa lì quando la direzione lo chiude nella panoramica. In «Altri tornei pubblici» trovi quelli pubblicati da altri. Può modificare un torneo solo chi ha accesso, e questo vale anche per i gestori.",
       ],
     },
     regeln: {

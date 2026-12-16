@@ -170,7 +170,10 @@ export const fr: Texts = {
   },
   tournaments: {
     title: "Tournois",
-    none: "Pas encore de tournoi.",
+    none: "Vous n'avez pas encore de tournoi. Créez-en un ou demandez l'accès à un tournoi.",
+    others: "Autres tournois publics",
+    othersIntro: "Ces tournois ont été publiés par d'autres personnes. Vous pouvez les consulter, mais pas les modifier.",
+    searchIn: (part) => `Rechercher : ${part}`,
     create: "Nouveau tournoi",
     name: "Nom du tournoi",
     date: "Date",

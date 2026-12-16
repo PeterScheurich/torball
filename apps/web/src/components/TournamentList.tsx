@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatDate } from "../format.ts";
 import { t } from "../i18n.ts";
@@ -18,8 +18,11 @@ export interface ListEntry {
 /** From this many tournaments on there is a search field. */
 const SEARCH_FROM = 9;
 
-/** What matters now comes first; closed tournaments are folded by year, the latest year is open. */
-export function TournamentList({ entries, overdue }: { entries: ListEntry[]; overdue?: boolean }) {
+/** What matters now comes first; closed tournaments are folded by year, the latest year is open.
+ * `below` is the heading this list belongs to when it is not the only one on the page. */
+export function TournamentList({ entries, overdue, below }: { entries: ListEntry[]; overdue?: boolean; below?: string }) {
+  const searchId = useId();
+  const Heading = below ? "h3" : "h2";
   const [query, setQuery] = useState("");
   const x = t.tournaments;
   const today = new Date().toLocaleDateString("sv");
@@ -55,7 +58,7 @@ export function TournamentList({ entries, overdue }: { entries: ListEntry[]; ove
   const part = (heading: string, list: ListEntry[]) =>
     list.length > 0 && (
       <section>
-        <h2>{heading}</h2>
+        <Heading>{heading}</Heading>
         {rows(list)}
       </section>
     );
@@ -64,8 +67,8 @@ export function TournamentList({ entries, overdue }: { entries: ListEntry[]; ove
     <>
       {entries.length >= SEARCH_FROM && (
         <div className="list-search">
-          <label htmlFor="tournament-search">{x.search}</label>
-          <input id="tournament-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <label htmlFor={searchId}>{below ? x.searchIn(below) : x.search}</label>
+          <input id={searchId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
           <span role="status">{words.length > 0 && x.found(found.length)}</span>
         </div>
       )}
@@ -73,7 +76,7 @@ export function TournamentList({ entries, overdue }: { entries: ListEntry[]; ove
       {part(x.planned, open.filter((e) => !isNow(e)))}
       {closed.length > 0 && (
         <section>
-          <h2>{x.closed}</h2>
+          <Heading>{x.closed}</Heading>
           {years.map((year, i) => {
             const list = closed.filter((e) => (e.date?.slice(0, 4) ?? "") === year);
             return (

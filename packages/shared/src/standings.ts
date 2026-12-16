@@ -1,7 +1,7 @@
-// Standings (spec 9.1/9.2/14), ported from the first version (backend/src/ergebnisse/tabelle.ts).
+// Standings (spec 9.1/9.2/14).
 // Every game with a result counts, confirmed or not (spec 14: no confirmation needed before it
 // enters the table). Ties that the tie-breakers cannot resolve are REPORTED, not decided: the lead
-// decides (decision 31.10.2026 in the first version).
+// decides (decision 2026-10-31).
 import type { Rules, TieBreaker } from "./rules.ts";
 
 export interface StandingRow {

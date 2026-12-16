@@ -1,4 +1,4 @@
-// Referees (module "referees"), ported from the first version. The software proposes and warns; the
+// Referees (module "referees"). The software proposes and warns; the
 // lead may assign anybody to any game.
 import type { GameDoc, RefereeDoc, TeamDoc } from "./documents.ts";
 import { sameClub } from "./schedule.ts";

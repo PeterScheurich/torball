@@ -1,4 +1,4 @@
-// Schedule proposal (spec section 8), ported from the first version (backend/src/spielplan).
+// Schedule proposal (spec section 8).
 //
 // Pairings: everyone against everyone, once or twice (home/away swapped the second time). Club
 // derbies get priority: they are placed early, not left for the end.

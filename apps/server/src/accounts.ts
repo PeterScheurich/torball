@@ -1,6 +1,6 @@
 // Accounts: sign-in with cooldown, invitations, password reset, password change, user list.
 //
-// Rules carried over from the first version (each one cost a finding there):
+// Rules that must hold (each one comes from a real finding):
 // - A one-time link carries its token in the URL FRAGMENT (#t=...), which the browser never sends -
 //   so it can end up in no server or proxy log. The API takes the token in the body.
 // - Only an admin gets a reset link in the response (installations without mail). A manager who

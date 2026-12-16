@@ -1130,7 +1130,7 @@ export const fr: Texts = {
       "Un numéro enregistre un lancer de ce joueur. G juste après en fait un but.",
       "G but, K contrôle, F faute, S tir de pénalité, P pénalité d'équipe : la touche puis, si nécessaire, le numéro.",
       "T temps mort, M temps mort technique, E remplacement avec le numéro sortant et le numéro entrant, R lancer franc.",
-      "La barre d'espace démarre et arrête le chronomètre. Il s'arrête tout seul en cas de but, de faute, de tir de pénalité et de temps mort.",
+      "La barre d'espace démarre et arrête le chronomètre. Il s'arrête tout seul en cas de but, de faute, de tir de pénalité, de pénalité d'équipe et de temps mort.",
       "H mi-temps, la touche Retour arrière annule le dernier événement, Échap abandonne la saisie.",
       "Échap puis Entrée passe au déroulement complet et inversement.",
       "Avec un lecteur d'écran, activez d'abord le mode formulaire (avec NVDA : NVDA et barre d'espace).",

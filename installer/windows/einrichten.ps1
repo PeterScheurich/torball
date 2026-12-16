@@ -10,7 +10,7 @@
 #   6. Windows-Dienst einrichten und starten, auf die App warten
 #   7. Einrichtungs-Code fuer das erste Konto anzeigen und den Browser oeffnen
 #
-# Lehren aus der ersten Version, die hier eingebaut sind (jede hat dort einen Durchlauf gekostet):
+# Erfahrungen mit Windows, die hier eingebaut sind (jede hat einen Durchlauf gekostet):
 #   - Dateien OHNE Byte-Order-Mark schreiben (sonst ist die erste Zeile fuer Node kein Schluessel).
 #   - CouchDB nicht nach "Program Files" (MSI-Fehler 1324 ohne 8.3-Kurznamen), eigener Ordner.
 #   - icacls nie mit /inheritance:r und /T ueber einen Dateibaum.
@@ -119,7 +119,7 @@ if (-not $Admin) {
     Write-Kasten "Zugang zu CouchDB" @("Auf diesem Rechner laeuft schon eine CouchDB. Bitte ihren Admin-Zugang eingeben.")
     $Admin = Get-Credential -Message "CouchDB-Administrator"
 }
-# Systemdatenbanken: ohne Einrichtungsassistent fehlen sie (Lehre aus der ersten Version).
+# Systemdatenbanken: ohne Einrichtungsassistent fehlen sie (so erlebt).
 foreach ($db in @("_users", "_replicator")) {
     try { Invoke-Couch PUT "/$db" $null $Admin | Out-Null } catch { if ($_.Exception.Response.StatusCode.value__ -ne 412) { throw } }
 }

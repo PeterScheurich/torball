@@ -1,4 +1,4 @@
-# Betrieb: eigener Server, Windows-Paket, Docker, öffentlicher Spiegel
+# Betrieb: eigener Server, Windows-Paket, Docker
 
 ## Eigener Linux-Server
 
@@ -22,7 +22,7 @@ die Anmeldung. Das Skript bricht in dem Fall ab, bevor es etwas ändert.
 kommt die alte zurück.
 
 Einrichten und Aktualisieren sind im Dezember 2026 auf Debian 13 gelaufen. Noch nicht erprobt sind der
-Rückfall auf die alte Version und Ubuntu.
+Rückfall nach einer misslungenen Aktualisierung und Ubuntu.
 
 Auf dem Server gibt es danach den Befehl `torball-turniere`:
 
@@ -60,8 +60,8 @@ Zwei Schritte. Der erste ist geprüft, der zweite ist ein Entwurf.
    `apps/server/package.json` steht. Es bricht auch ab, wenn `@tt/shared` nicht mitgebündelt ist.
    Beides fiel sonst erst beim Start auf dem Zielrechner auf.
 
-   Geprüft am 15.12.2026 auf diesem Rechner. Ich habe die App aus dem fertigen Paket gestartet, also
-   mit dessen `node.exe`, `main.js` und `node_modules`, und gegen die Test-CouchDB laufen lassen.
+   Geprüft am 15.12.2026: Die App wurde aus dem fertigen Paket gestartet, also
+   mit dessen `node.exe`, `main.js` und `node_modules`, und lief gegen eine Test-CouchDB.
    Funktioniert haben die Ersteinrichtung, das Anlegen eines Turniers, die Turnier-Datenbank über
    `/db` und die Einladung.
 
@@ -81,7 +81,7 @@ Zwei Schritte. Der erste ist geprüft, der zweite ist ein Entwurf.
    frischen Windows: Neuinstallation, erneute Installation als Update und einen Neustart des Rechners
    (startet der Dienst nach CouchDB?).
 
-Die Lehren aus dem Installer der ersten Version stehen als Kommentar oben in `einrichten.ps1`.
+Worauf auf einem fremden Windows zu achten ist, steht als Kommentar oben in `einrichten.ps1`.
 
 ## Docker, zum Beispiel für eine Demo
 
@@ -96,7 +96,8 @@ vorhandene CouchDB bleibt unberührt. Im selben Linux-Paket liegt dafür ein zwe
 - Das Skript installiert Docker aus den Paketquellen des Systems, falls es fehlt. Vorher zeigt es, was es
   tut, und fragt.
 - Aktualisieren: dasselbe Skript aus dem neuen Paket mit demselben `--name`. Einstellungen und Daten bleiben.
-  Einen Rückfall auf die alte Version gibt es hier nicht, auch keine nächtliche Sicherung.
+  Läuft eine Aktualisierung schief, kehrt dieser Weg nicht von selbst zurück. Eine nächtliche Sicherung gibt es
+  hier auch nicht.
 - Danach gibt es einen Befehl mit dem Namen der Installation, zum Beispiel `torball-demo ps` und
   `torball-demo logs app`. Er reicht alles an `docker compose` weiter.
 - Eine Sicherung einspielen: die App mit `torball-demo stop app` anhalten, dann
@@ -104,30 +105,5 @@ vorhandene CouchDB bleibt unberührt. Im selben Linux-Paket liegt dafür ein zwe
   und wieder `torball-demo start app`. So geprüft am 16.12.2026, noch ohne `--als-kopie`.
 - In einem Proxmox-Container müssen unter „Optionen“, „Funktionen“ die Haken `Nesting` und `keyctl` gesetzt sein.
 
-Die erste Einrichtung lief am 16.12.2026 auf Debian 13 in einem Proxmox-Container. Noch nicht erprobt sind das
-Aktualisieren und Ubuntu.
-
-## Öffentlicher Spiegel
-
-`node scripts/export-oeffentlich.mjs <Zielordner>`
-
-Der Zielordner ist ein eigenes Git-Repository, also der Checkout des öffentlichen Spiegels: lokal
-`Torball-GitHub` neben diesem Ordner, auf dem internen Git-Server das private Repository `Torball`. Von dort geht
-es über einen Push-Spiegel nach GitHub. Commits dort nur mit der noreply-Adresse von GitHub. Das
-Skript schreibt den **committeten** Stand dieses Repositories dorthin. Vorher prüft es:
-
-- die Geheimnis-Prüfung dieses Repositories;
-- jede exportierte Datei auf private Netzwerkadressen, Adressen mit Passwort und den internen
-  Git-Server.
-
-Nicht mit hinaus gehen `CLAUDE.md`, `docs/UEBERGABE.md`, `.claude/` und `.env`-Dateien.
-
-Findet es etwas, schreibt es gar nichts. Es committet und pusht nie. Veröffentlichen bleibt ein
-eigener Schritt: das Ergebnis mit `git status` und `git diff` ansehen und dann selbst committen und
-pushen.
-
-Warum ein eigenes Repository: Dieses Repository ist privat, und seine Geschichte kann Dinge enthalten,
-die später entfernt wurden. Der Spiegel bekommt immer nur saubere Stände.
-
-Geprüft am 15.12.2026 mit einem leeren Test-Repository: Der Export wurde geschrieben, eine veraltete
-Datei entfernt, und die Muster greifen.
+Die erste Einrichtung lief am 16.12.2026 auf Debian 13 in einem Proxmox-Container. Das
+Aktualisieren ist dort ebenfalls erprobt, Ubuntu noch nicht.

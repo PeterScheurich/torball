@@ -1141,7 +1141,7 @@ export const de = {
       "Eine Nummer erfasst einen Wurf dieses Spielers. G direkt danach macht daraus ein Tor.",
       "G Tor, K Kontrolle, F Foul, S Strafwurf, P Penalty: die Taste und, wo nötig, die Nummer.",
       "T Auszeit, M technische Auszeit, E Wechsel mit Nummer raus und Nummer rein, R Freiwurf.",
-      "Leertaste startet und stoppt die Uhr. Bei Tor, Foul, Strafwurf und Auszeit stoppt sie von selbst.",
+      "Leertaste startet und stoppt die Uhr. Bei Tor, Foul, Strafwurf, Penalty und Auszeit stoppt sie von selbst.",
       "H Halbzeit, Rücktaste macht das letzte Ereignis rückgängig, Escape verwirft die Eingabe.",
       "Escape und danach Enter wechselt zum vollständigen Verlauf und zurück.",
       "Mit einem Screenreader bitte vorher den Fokusmodus einschalten (bei NVDA: NVDA und Leertaste).",

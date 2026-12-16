@@ -1130,7 +1130,7 @@ export const it: Texts = {
       "Un numero registra un tiro di quel giocatore. G subito dopo lo trasforma in una rete.",
       "G rete, K controllo, F fallo, S tiro di rigore, P rigore di squadra: il tasto e, dove serve, il numero.",
       "T time-out, M time-out tecnico, E sostituzione con numero di chi esce e numero di chi entra, R tiro libero.",
-      "La barra spaziatrice avvia e ferma il cronometro. Si ferma da solo in caso di rete, fallo, tiro di rigore e time-out.",
+      "La barra spaziatrice avvia e ferma il cronometro. Si ferma da solo in caso di rete, fallo, tiro di rigore, rigore di squadra e time-out.",
       "H fine tempo, il tasto Backspace annulla l'ultimo evento, Esc scarta l'inserimento.",
       "Esc e poi Invio passa alla cronologia completa e viceversa.",
       "Con uno screen reader attiva prima la modalità focus (in NVDA: NVDA e barra spaziatrice).",

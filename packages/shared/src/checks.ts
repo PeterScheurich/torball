@@ -1,5 +1,5 @@
 // "Check the tournament": what deserves a look before the day. Nothing is blocked - the software
-// warns, the lead decides. Ported from the first version (turnierPruefung.ts).
+// warns, the lead decides.
 import type { GameDoc, PlayerDoc, RefereeDoc, TeamDoc } from "./documents.ts";
 import { moduleOn, type ModuleSettings } from "./modules.ts";
 import type { Rules } from "./rules.ts";

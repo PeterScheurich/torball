@@ -1,8 +1,8 @@
 // The mode of a tournament: groups and the games after them. A final game names where its teams come FROM
 // (a place in a group, the winner or loser of another game, or a fixed team). Who that is gets
 // calculated from the results on every device, so there is no step "create the final round" that
-// could be forgotten, done twice or need a connection. Ported from the first version's
-// turniermodus.ts (pairings decided 31.10.2026).
+// could be forgotten, done twice or need a connection. The pairings were
+// decided on 2026-10-31.
 import type { EventDoc, GameDoc, ResultDoc, Side, TeamDoc } from "./documents.ts";
 import { annulledIds, type GameResult } from "./protocol.ts";
 import type { Rules } from "./rules.ts";

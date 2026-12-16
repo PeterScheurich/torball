@@ -17,7 +17,7 @@ nicht als einziges Werkzeug bei einem echten Turnier. Das ist noch offen:
 - Die englischen, französischen und italienischen Texte hat noch niemand mit dieser Muttersprache gelesen.
 - Einen Installer für Windows gibt es erst als Entwurf.
 
-Sie löst die frühere Version 0.10 Beta ab. Daten daraus werden nicht übernommen.
+Eine Vorgängerversion (0.10 Beta) ist abgelöst und nicht mehr verfügbar. Ihre Daten wurden nicht übernommen.
 
 ## Selbst betreiben
 

@@ -1,5 +1,4 @@
-// Tournament rules (stored as setting:rules). Ported from the first version's Turnierregeln, limited
-// for now to what scheduling and standings need; the protocol rules follow with the full protocol.
+// Tournament rules (stored as setting:rules). Every tournament has its own copy.
 
 export type TieBreaker = "points" | "goalDifference" | "goalsFor" | "headToHead";
 

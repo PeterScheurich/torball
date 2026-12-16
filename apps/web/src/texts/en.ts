@@ -1130,7 +1130,7 @@ export const en: Texts = {
       "A number records a throw by this player. G right after it turns it into a goal.",
       "G goal, K control, F foul, S penalty throw, P team penalty: the key and, where needed, the number.",
       "T time-out, M technical time-out, E substitution with number out and number in, R free throw.",
-      "The space bar starts and stops the clock. It stops by itself for goal, foul, penalty throw and time-out.",
+      "The space bar starts and stops the clock. It stops by itself for goal, foul, penalty throw, team penalty and time-out.",
       "H half-time, Backspace undoes the last event, Escape discards the entry.",
       "Escape followed by Enter switches to the complete event list and back.",
       "With a screen reader, please switch on focus mode first (in NVDA: NVDA and space bar).",

@@ -1,6 +1,5 @@
 // Input for the live protocol as a pure state machine. Buttons on the screen, the keyboard and a
-// later button panel all press the same keys. Ported from the first version, where its rules were
-// settled with the product owner (21.08.2026):
+// later button panel all press the same keys. Settled on 2026-08-21:
 //  - a digit without an action books a throw; the last digit books at once with one-digit shirts;
 //  - actions without a player book at once; clock and half-time win over an open input.
 import type { Side } from "./documents.ts";

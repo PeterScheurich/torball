@@ -1,19 +1,20 @@
 # Entscheidungen
 
-Die Grundlage ist die Durchsicht von Torball-Turniere 0.10 gegen die Bauprinzipien (Dezember 2026)
-und der Offline-Prototyp. Hier steht, was entschieden ist und warum. Neue Entscheidungen kommen mit
-Datum dazu.
+Hier steht, was entschieden ist und warum. Neue Entscheidungen kommen mit Datum dazu.
 
-## Neuaufbau statt Umbau (15.12.2026)
+## Woher die App kommt (15.12.2026)
 
-Die bisherige Version bleibt als Beta stehen. Ihre Daten werden nicht übernommen. Der Neuaufbau soll
-offline arbeiten können, aus einer kleinen Basis plus Modulen bestehen und von Anfang an prüfbar sein.
+Es gab eine Vorgängerversion (0.10 Beta). Sie wurde im Dezember 2026 durch diese App abgelöst, ist nicht
+mehr verfügbar, und ihre Daten wurden nicht übernommen. Neu gebaut wurde, weil die App ohne Verbindung
+arbeiten, aus einer kleinen Basis plus Modulen bestehen und von Anfang an prüfbar sein soll.
+
+Abläufe, Begriffe und Gestaltung hatten sich in der Vorgängerversion bewährt und wurden weitgehend
+übernommen.
 
 ## Technik
 
-Es bleibt bei TypeScript, React mit Vite, Fastify auf dem Server sowie CouchDB und PouchDB. Neu ist,
-dass der Code englisch ist. Die Oberfläche ist deutsch, die Texte stehen getrennt vom Code in
-`apps/web/src/texts/`.
+TypeScript, React mit Vite, Fastify auf dem Server sowie CouchDB und PouchDB. Der Code ist englisch. Die
+Oberfläche gibt es in vier Sprachen, die Texte stehen getrennt vom Code in `apps/web/src/texts/`.
 
 ## Eine Datenbank je Turnier
 
@@ -53,7 +54,9 @@ Ereignisse heißen `event:<spiel>:<zeitstempel>`. Der Zeitstempel kommt aus eine
 Uhr (`clock.ts`). So sortieren sich Ereignisse mehrerer Geräte ohne zentralen Zähler, auch wenn sie
 offline erfasst wurden.
 
-## Was der Prototyp gelehrt hat
+## Arbeiten ohne Verbindung
+
+Diese Punkte stammen aus einem Prototyp, der vor dem Bau geprüft hat, ob der Abgleich trägt:
 
 - PouchDB meldet „pausiert, kein Fehler“ auch, wenn das Gerät offline ist. Die App zählt deshalb
   selbst, was noch nicht auf dem Server ist. Ob eine Verbindung besteht, leitet sie aus den
@@ -65,8 +68,11 @@ offline erfasst wurden.
 ## Betrieb
 
 Es gibt drei Betriebsarten: Server im Internet, lokaler Server in der Halle und ein einzelner
-Rechner. Für Windows ist ein Installer mit Inno Setup geplant, außerdem ein Docker-Image. Ein Skript
-exportiert in ein öffentliches Repository. Das Repository hier ist privat.
+Rechner. Für Linux gibt es ein Installationspaket, wahlweise mit Docker. Der Installer für Windows ist
+ein Entwurf. Wie es geht, steht in `docs/betrieb.md`.
+
+Entwickelt wird in einem privaten Repository. Auf GitHub liegt davon der jeweils veröffentlichte Stand,
+deshalb stehen dort nur wenige, große Commits.
 
 ## Hallen-Server (15.12.2026)
 
@@ -89,20 +95,12 @@ dauerhaften Schlüssel, der zentral nur als Prüfsumme gespeichert ist.
   ausgefallen ist. Dann gilt der zuletzt übertragene Stand. Der Hallen-Server merkt das beim nächsten
   Zurückgeben und schützt seine Kopie, statt für immer „aktiv“ zu bleiben.
 
-## Die erste Version ist die Vorlage für alles Sichtbare (15.12.2026)
-
-Der Auftraggeber fand an der bisherigen Anwendung vieles gut gelöst. Neu gebaut wird der Aufbau
-darunter: eine kleine Basis und klar getrennte Module. Abläufe, Begriffe, Reihenfolgen und
-Gestaltung übernehmen wir aus der ersten Version. Abweichungen brauchen einen Grund. Vor jedem neuen
-Modul steht deshalb ein Blick in die entsprechende Stelle dort.
-
 ## Helfer brauchen kein Konto (15.12.2026)
 
 Erfasser und Protokollanten melden sich mit Link, QR-Code oder Code an. Ein Konto brauchen nur
 Personen, die das Turnier mit leiten oder alles ansehen sollen.
 
-- Es gibt je Turnier und Rolle einen Link. In der ersten Version waren Erfassungslink und
-  Turnier-Codes zwei getrennte Wege, hier ist es einer.
+- Es gibt je Turnier und Rolle genau einen Link, für Ergebnisse und Protokoll auf demselben Weg.
 - Der Code liegt lesbar in der System-Datenbank, damit die Turnierleitung den QR-Code wieder anzeigen
   kann. Er öffnet nur das Erfassen in diesem einen Turnier.
 - Im Link steht der Code hinter dem `#`. Der Browser schickt diesen Teil an keinen Server.
@@ -146,10 +144,8 @@ Personen, die das Turnier mit leiten oder alles ansehen sollen.
 
 ## Digitales Protokoll (15.12.2026)
 
-Abläufe, Tasten und Regeln kommen aus der ersten Version. Anders ist der Unterbau:
-
 - Der Spielstand wird nirgends gespeichert. Er ergibt sich überall aus den Ereignissen, auch in
-  Spielplan und Tabelle (`packages/shared/src/protocol.ts`). Es gibt nur noch diese eine Berechnung.
+  Spielplan und Tabelle (`packages/shared/src/protocol.ts`). Es gibt nur diese eine Berechnung.
 - Ein Tor ist ein Ereignis und zählt als Wurf mit. Gehört es zu einem schon erfassten Wurf, verweist
   es darauf.
 - Wer ein korrigiertes Ereignis streicht, streicht es ganz. Das ursprüngliche lebt nicht wieder auf.
@@ -179,12 +175,12 @@ Abläufe, Tasten und Regeln kommen aus der ersten Version. Anders ist der Unterb
 
 - Die Spiele der Endrunde stehen **von Anfang an im Spielplan**. Wer darin spielt, rechnet jedes Gerät
   aus den Ergebnissen aus (`resolveGames` in `packages/shared/src/finals.ts`). Einen Schritt „Endrunde
-  erzeugen“ wie in der ersten Version gibt es nicht. So geht nichts doppelt, und es klappt ohne Netz.
+  erzeugen“ gibt es bewusst nicht. So geht nichts doppelt, und es klappt ohne Netz.
 - Ein Platz steht fest, wenn die Gruppe fertig gespielt ist und kein Gleichstand darauf liegt. Über
   einen Gleichstand und über ein Unentschieden in der Endrunde entscheidet die Turnierleitung.
 - Ein gespieltes Endrundenspiel behält seine Mannschaften, auch wenn später ein Gruppenergebnis
   korrigiert wird. Passt beides nicht mehr zusammen, steht ein Hinweis am Spiel.
-- Fertige Vorschläge gibt es für eine oder zwei Gruppen. Alles andere legt die Turnierleitung mit
+- Fertige Modi gibt es für eine, zwei und vier Gruppen. Alles andere legt die Turnierleitung mit
   eigenen Paarungen fest. Eigene Modi lassen sich als Vorlage speichern (Administratoren und Manager);
   ein Turnier bekommt davon eine Kopie.
 - Auf der öffentlichen Seite stehen die Mannschaften der Endrunde nur, wenn die Ergebnisse freigegeben
@@ -198,7 +194,7 @@ Abläufe, Tasten und Regeln kommen aus der ersten Version. Anders ist der Unterb
   braucht damit keine zweite Datenbank und stimmt auch in der Halle und ohne Netz. Wird ein früherer
   Spieltag doch noch korrigiert, holt die Turnierleitung die Ergebnisse per Knopf neu.
 - Mannschaften und Spieler behalten ihre Kennung. Mehr verbindet die Spieltage nicht.
-- Die Regeln sind am zweiten Spieltag bis zu seinem ersten Ergebnis frei (anders als in der ersten Version). Ein Hinweis
+- Die Regeln sind am zweiten Spieltag bis zu seinem ersten Ergebnis frei. Ein Hinweis
   sagt, dass eine geänderte Wertung auch für die Gesamttabelle gilt.
 - Endrundenspiele zählen nicht in der Gesamttabelle. Öffentlich wird sie nur mit eigenem Haken, denn
   sie zeigt auch Ergebnisse früherer Spieltage.
@@ -222,18 +218,18 @@ Abläufe, Tasten und Regeln kommen aus der ersten Version. Anders ist der Unterb
 - Die Wahl gehört zum Konto, ohne Konto zum Gerät (siehe „Darstellung“). Ohne Wahl zählt die Sprache des Browsers, sonst Englisch. Ein Wechsel lädt die
   Seite neu, dadurch bleibt `t` im ganzen Programm eine einfache Konstante.
 - Englisch, Französisch und Italienisch sind **maschinell übersetzt und nicht geprüft**. Das steht auch
-  unten auf jeder Seite. Vor einer Veröffentlichung liest sie jemand mit Muttersprache. Zuerst die Fachbegriffe in
+  unten auf jeder Seite. Korrekturen von Muttersprachlern sind willkommen. Zuerst die Fachbegriffe in
   `protocol.actions` prüfen (Strafwurf, Penalty, Freiwurf). Danach `language.unreviewed` leeren.
 - Auf Englisch heißt der Strafwurf „Penalty throw“ und das Penalty nach drei Fouls „Team penalty“.
 - Die Hilfe ist eine einzige Seite (`/hilfe`), damit die Suche des Browsers alles findet. Das Fragezeichen
   oben öffnet das Thema zur aktuellen Seite.
 - Adressen, Tasten und die Mails des Servers bleiben vorerst deutsch.
 
-## Nachbesserungen nach Peters erstem Durchgang (15.12.2026)
+## Nächster Spieltag und Stammdaten (15.12.2026)
 
 - Der nächste Spieltag steht beim Anlegen eines Turniers immer zur Auswahl. Ist noch kein Turnier
-  abgeschlossen, steht dort der Grund. Vorher fehlte die Auswahl ohne Hinweis.
-- Ein neuer Spieltag übernimmt den Spielort nicht mehr, er wird gleich mit abgefragt.
+  abgeschlossen, steht dort der Grund.
+- Ein neuer Spieltag übernimmt den Spielort nicht, er wird gleich mit abgefragt.
 - Vereine und Schiedsrichter in den Stammdaten stehen in einer Tabelle zum Lesen. „Bearbeiten“ klappt die
   Felder unter der Zeile auf, dort stehen auch die Teams des Vereins.
 
@@ -246,8 +242,8 @@ Abläufe, Tasten und Regeln kommen aus der ersten Version. Anders ist der Unterb
   Ohne Verbindung wirkt eine Änderung sofort und geht beim nächsten Start an den Server.
 - Kopfzeile (16.12.2026): „Turniere“ als Link, „Verwaltung“ als Menü, dazu Symbole für Darstellung, Hilfe und Konto.
   Symbole nur, wo jeder sie kennt, immer mit Namen für Screenreader, Maus und Tastatur. Höchstens eine Menüebene.
-  Menüs liegen über der Seite und verschieben nichts. Die frühere feste Leiste unten war zu voll und ist entfallen,
-  die Fußzeile trägt nur noch Impressum und Datenschutz. Im Protokoll, auf der Schiedsrichter-Anzeige und im Druck
+  Menüs liegen über der Seite und verschieben nichts. Eine feste Leiste unten war zu voll,
+  die Fußzeile trägt deshalb nur Impressum und Datenschutz. Im Protokoll, auf der Schiedsrichter-Anzeige und im Druck
   fehlen beide.
 - Eigene Farben bestehen aus Hintergrund, Text und Akzent (`shared/look.ts`). Alles andere wird daraus
   berechnet und nötigenfalls nachgezogen. Text unter 4,5:1 lässt sich nicht speichern.
@@ -262,12 +258,12 @@ Abläufe, Tasten und Regeln kommen aus der ersten Version. Anders ist der Unterb
   berühren es nicht. Ein weiterer Spieltag übernimmt die Regeln des vorigen Spieltags.
 - „Standardregeln übernehmen“ in den Regeln eines Turniers ersetzt dort alles durch die aktuelle Vorgabe,
   nach Rückfrage. Der Spielmodus bleibt dabei stehen.
-- „Begegnungen“ (einmal oder Hin- und Rückspiel) ist seit dem 16.12.2026 keine Standardregel mehr, sondern gehört
+- „Begegnungen“ (einmal oder Hin- und Rückspiel) ist keine Standardregel (16.12.2026), sondern gehört
   allein zum Spielmodus des Turniers. Der Server nimmt den Wert nicht an und übergeht alte Einträge.
 - **Mit dem ersten Ergebnis oder Spielprotokoll sind alle Regeln eines Turniers gesperrt**, auch dieser
   Knopf. Ausnahme ist, was die Schiedsrichter-Anzeige zeigt, denn das ändert nur die Darstellung. Die
   Sperre sitzt in der Oberfläche: Ein Gerät ohne Verbindung weiß nichts vom ersten Ergebnis der anderen.
-- Keine Versionen wie in der ersten Anwendung, die haben verwirrt. Dafür gibt es einen Knopf zurück zu
+- Frühere Stände der Standardregeln werden nicht aufbewahrt, das hat eher verwirrt. Dafür gibt es einen Knopf zurück zu
   den Vorgaben des Programms.
 - Ein Hallen-Server hat seine eigene Vorgabe. Übernommene Turniere bringen ihre Regeln ohnehin mit.
 
@@ -280,8 +276,8 @@ Abläufe, Tasten und Regeln kommen aus der ersten Version. Anders ist der Unterb
   ausgeblendet. Ein Hinweistext hat nach dem Umschalten denselben Wortlaut.
 - Ausnahme: Was jemand ausdrücklich aufklappt oder als Modul einschaltet, darf Platz nehmen.
 - Reihenfolge bei Gleichstand: vier Kriterien, mit Pfeilen geordnet, je Turnier und als Vorgabe. Freiwürfe
-  sind kein fünftes Kriterium, denn das Programm kennt ihr Ergebnis nicht. In der ersten Anwendung standen
-  sie in der Liste, ohne etwas zu bewirken. Danach entscheidet die Turnierleitung in der Tabelle.
+  sind kein fünftes Kriterium, denn das Programm kennt ihr Ergebnis nicht.
+  Sind alle Kriterien gleich, entscheidet die Turnierleitung in der Tabelle.
 - Hilfe und eigene Farben stehen zusätzlich als Symbole oben, mit Namen für Screenreader und als Tooltip.
 
 ## Turnierliste (15.12.2026)
@@ -292,7 +288,7 @@ Abläufe, Tasten und Regeln kommen aus der ersten Version. Anders ist der Unterb
 - Offene Turniere mit vergangenem Termin tragen einen Hinweis. Ab neun Turnieren gibt es ein Suchfeld.
 - Dieselbe Liste dient der Startseite ohne Anmeldung, dort ohne den Hinweis.
 
-## Abgleich mit der ersten Anwendung (16.12.2026)
+## Sperren, Kader und Anmeldung (16.12.2026)
 
 - **Begonnen ist ein Spiel mit dem ersten Ergebnis oder Protokoll-Ereignis**, auch bei 0:0
   (`begunGames()` in `protocol.ts`). Davon hängen alle Sperren ab: Regeln, Anzahl der Gruppen und
@@ -310,7 +306,7 @@ Abläufe, Tasten und Regeln kommen aus der ersten Version. Anders ist der Unterb
 - Nachmeldungen und neue Einstufungen nach dem ersten Spiel einer Mannschaft (Spezifikation 5.3): Der Kader
   weist darauf hin, gesperrt wird nichts. Ausnahmen entscheidet die Turnierleitung.
 
-## Nach Peters Durchgang (16.12.2026)
+## Zugriff, Spielmodus und Einstellungen (16.12.2026)
 
 - **Rechte an einem Turnier: Auswahlliste statt E-Mail-Adresse.** Administratoren sehen alle Konten. Alle
   anderen sehen nur, wen sie eingeladen haben oder wer schon Rechte in einem von ihnen geleiteten Turnier
@@ -331,14 +327,17 @@ Abläufe, Tasten und Regeln kommen aus der ersten Version. Anders ist der Unterb
   Feldern). Voreinstellung ist die freie Verteilung, weil sie mehr Pausen lässt. Passt der Spielplan nicht mehr zur
   Zahl der Felder oder zur Zuordnung, sagt das der Spielplan. Neu erzeugt wird er nie von selbst.
 - **Eine Seite „Spielmodus“ (16.12.2026):** Wer gegen wen spielt, steht an einer Stelle: Begegnungen, Gruppen und
-  Endrunde. Das Modul „Gruppen und Endrunde“ gibt es nicht mehr, voreingestellt ist jeder gegen jeden. „Begegnungen“
+  Endrunde. Voreingestellt ist jeder gegen jeden. „Begegnungen“
   liegt technisch weiter bei den Regeln (`rules.mode`), gehört aber nicht zu den Standardregeln. Felder und Beginn
   bleiben in den Regeln.
 - **Finale zuletzt:** Bei mehreren Feldern folgen Spiel um Platz 3 und Finale nacheinander auf demselben Feld.
   Die Turnierleitung wählt das Feld oder lässt beide gleichzeitig spielen (`finalField`).
 - **Einstellungen in der App statt in einer Datei (16.12.2026):** Betreiber, E-Mail-Versand und Adresse pflegt ein
   Administrator unter „Einstellungen“. Wer die App selbst installiert, muss dafür keine Datei bearbeiten.
-- **Eigener Rechner für die App (16.12.2026):** Sie teilt sich keine CouchDB mit der ersten Anwendung. Der App-Server
-  hat dort alle Rechte und könnte sonst auch die alten Daten verändern.
+- **Eigener Rechner für die App (16.12.2026):** Sie teilt sich keine CouchDB mit anderen Programmen. Der App-Server
+  hat dort alle Rechte und könnte sonst auch deren Daten verändern.
 - **Demo (16.12.2026):** Eine eigene Installation mit `DEMO=true`, vorerst ohne nächtliches Zurücksetzen. Zugang nur
   auf Einladung. Auf jeder Seite steht, dass man nur erfundene Namen nehmen soll.
+- **Öffentliche Turniere für Angemeldete (16.12.2026):** Die Turnierliste zeigt unter den eigenen auch, was andere
+  veröffentlicht haben, nur zum Ansehen. Sonst verschwände nach dem Anmelden, was jeder Gast sieht. Rechte an einem
+  Turnier gibt allein die Freigabe, nicht die Rolle Manager.

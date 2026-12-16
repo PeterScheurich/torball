@@ -140,7 +140,7 @@ function topicFor(path: string): string {
     einstellungen: "einstellungen",
     papierkorb: "abschluss",
     "mein-konto": "konto",
-    benutzer: "konto",
+    benutzer: "benutzer",
     anmelden: "konto",
     "passwort-vergessen": "konto",
     helfer: "zugriff",

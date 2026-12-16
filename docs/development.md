@@ -1,5 +1,7 @@
 # Entwickeln
 
+Warum etwas so gebaut ist, steht in [decisions.md](decisions.md).
+
 ## Aufbau
 
 - `packages/shared` enthält die Rechtetabelle, die Uhr, die Dokumenttypen und die Protokoll-Logik.
@@ -13,12 +15,15 @@
 
 ## Erste Schritte
 
+Du brauchst Node.js ab Version 24 und eine CouchDB ab 3.4. Wie du sie einstellst, steht in
+[couchdb.md](couchdb.md).
+
 ```
 npm install
 ```
 
-Lege `apps/server/.env` an, mit `.env.example` als Vorlage. Darin stehen die CouchDB-Adresse und das
-Admin-Passwort. Die Datei wird nicht versioniert.
+Lege `apps/server/.env` an, mit `apps/server/.env.example` als Vorlage. Darin stehen die CouchDB-Adresse und
+das Admin-Passwort. Die Datei wird nicht versioniert.
 
 ```
 npm run dev:server
@@ -28,7 +33,8 @@ npm run dev:server
 npm run dev:web
 ```
 
-Die Web-App läuft dann auf Port 5273 und reicht `/api` und `/db` an den Server auf Port 3200 weiter.
+Die Web-App läuft dann auf Port 5273 und reicht `/api` und `/db` an den Server auf Port 3200 weiter. Beim
+ersten Aufruf legst du das erste Konto an.
 
 ## Prüfen vor jedem Commit
 
@@ -49,7 +55,8 @@ npm run test:integration --workspace=apps/server
 ```
 
 `lint` umfasst oxlint, die Barrierefreiheits-Prüfung und die Geheimnis-Prüfung. Der Integrationstest
-braucht `apps/server/.env.test` mit `DB_PREFIX=tttest_`, sonst überspringt er sich.
+braucht `apps/server/.env.test`, aufgebaut wie `.env`, mit `DB_PREFIX=tttest_`. Ohne die Datei überspringt er
+sich. Er löscht vor und nach dem Lauf alle Datenbanken mit diesem Präfix, andere fasst er nicht an.
 
 ## Regeln
 
@@ -59,4 +66,6 @@ braucht `apps/server/.env.test` mit `DB_PREFIX=tttest_`, sonst überspringt er s
   Fehlermeldung hat `role="alert"`. Die Prüfung in `scripts/pruefe-barrierefreiheit.mjs` hält das nach.
 - Eine Änderung an der Rechtetabelle braucht keinen weiteren Code. Der Integrationstest prüft jede
   Zeile.
+- „spec 9.2“ in einem Kommentar meint die fachliche Spezifikation der Turnierregeln. Sie ist nicht Teil dieses
+  Repositories. Was davon gilt, steht jeweils im Kommentar daneben.
 - Keine Zugangsdaten und keine internen Adressen in versionierten Dateien. Der Commit-Hook prüft das.

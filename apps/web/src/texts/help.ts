@@ -4,7 +4,7 @@
 // Whoever changes a limit, a role or a way to recover something: search here too.
 import type { Language } from "../i18n.ts";
 
-export const TOPICS = ["zuschauer", "start", "regeln", "mannschaften", "modus", "schiedsrichter", "spielplan", "protokoll", "tabelle", "zugriff", "drucken", "abschluss", "stammdaten", "halle", "offline", "darstellung", "konto", "einstellungen", "eigene"] as const;
+export const TOPICS = ["zuschauer", "start", "regeln", "mannschaften", "modus", "schiedsrichter", "spielplan", "protokoll", "tabelle", "zugriff", "drucken", "abschluss", "stammdaten", "halle", "offline", "darstellung", "konto", "benutzer", "einstellungen", "eigene"] as const;
 export type Topic = (typeof TOPICS)[number];
 interface Help {
   title: string;
@@ -54,7 +54,7 @@ const de: Help = {
         "Trag die Mannschaften ein oder übernimm sie aus den Stammdaten. Unter jeder Mannschaft kannst du den Kader und bis zu drei Trainer oder Betreuer aufklappen.",
         "Der Kader ist nur nötig, wenn du das digitale Protokoll nutzt oder einen Spielbericht drucken möchtest.",
         "Nach dem ersten Spiel einer Mannschaft sind Nachmeldungen nach den Regeln nicht mehr vorgesehen. Das Programm weist dann im Kader darauf hin, sperrt aber nichts.",
-        "Eine Mannschaft mit Ergebnissen lässt sich nicht mehr entfernen.",
+        "Eine Mannschaft mit Ergebnissen oder einem begonnenen Protokoll lässt sich nicht mehr entfernen.",
       ],
     },
     modus: {
@@ -83,16 +83,18 @@ const de: Help = {
         "Ergebnisse trägst du direkt beim Spiel ein. Gespeichert wird, sobald beide Zahlen da sind und du das Spiel verlässt. „Nicht angetreten“ wertet das Spiel für die andere Mannschaft.",
         "Mit „Fertig“ wird ein Ergebnis endgültig. Danach kann es nur noch die Turnierleitung ändern.",
         "Sobald es Ergebnisse gibt, lässt sich der Spielplan nicht mehr neu erzeugen.",
+        "Nutzt das Turnier das digitale Protokoll, kommen die Ergebnisse von dort. Im Spielplan bleibt dann nur „Nicht angetreten“.",
       ],
     },
     protokoll: {
       title: "Digitales Protokoll",
       text: [
         "Das Protokoll erfasst Würfe, Tore, Fouls, Auszeiten und Wechsel während des Spiels. Öffne es im Spielplan beim jeweiligen Spiel. Es lässt sich mit Knöpfen oder ganz mit der Tastatur bedienen. Alle Tasten stehen auf der Seite mit dem Verlauf.",
-        "Wähle zuerst die Aufstellung und starte dann die Uhr. Bei Tor, Foul, Strafwurf und Auszeit hält die Uhr von selbst an. Weiter geht es erst, wenn du sie wieder startest.",
+        "Wähle zuerst die Aufstellung und starte dann die Uhr. Bei Tor, Foul, Strafwurf, Penalty und Auszeit hält die Uhr von selbst an. Weiter geht es erst, wenn du sie wieder startest.",
         "Nichts wird wirklich gelöscht: Ein falscher Eintrag wird gestrichen und bleibt im Verlauf sichtbar. Am Ende unterschreibt, wer das Protokoll geführt hat.",
         "Für die Schiedsrichter gibt es eine eigene Anzeige. Öffne sie auf demselben Rechner in einem zweiten Fenster und schieb es auf den zweiten Bildschirm.",
         "Bitte lass immer nur ein Gerät schreiben. Schreibt ein zweites mit, warnt das Programm.",
+        "Bist du fertig, schließt du das Protokoll unter „Verlauf und Abschluss“ ab. Wieder öffnen kann es nur die Turnierleitung. Auf Wunsch muss sie jedes Protokoll bestätigen, das stellst du in den Regeln ein. Im Verlauf lässt sich auch vermerken, dass jemand anderes weiterschreibt oder dass eine Mannschaft protestiert. Nach einem Protest oder Abbruch kann die Turnierleitung ein Ergebnis festlegen.",
       ],
     },
     tabelle: {
@@ -107,7 +109,7 @@ const de: Help = {
       title: "Helfer, Rechte und öffentliche Seite",
       text: [
         "Wer Ergebnisse oder das Protokoll erfasst, braucht kein Konto. Erzeuge einen Link und gib ihn weiter, am einfachsten als QR-Code. Mit einem neuen Link werden alle Geräte abgemeldet, die den alten benutzt haben.",
-        "Wer das Turnier mit leiten soll, braucht ein Konto. Wähle die Person in der Liste aus. Es ist immer nur ein QR-Code zu sehen, damit niemand den falschen scannt.",
+        "Wer das Turnier mit leiten soll, braucht ein Konto. Wähle die Person in der Liste aus. Dort steht, wen du eingeladen hast oder wer schon in einem deiner Turniere Rechte hat. Fehlt jemand, kann ein Administrator helfen. Wer nur zusehen soll, bekommt die Rolle „Lesen“. Es ist immer nur ein QR-Code zu sehen, damit niemand den falschen scannt.",
         "Auf der öffentlichen Seite ist zunächst nichts zu sehen. Du gibst jeden Teil einzeln frei. Namen von Torschützen erscheinen nur, wenn du das ausdrücklich einschaltest.",
         "Im öffentlichen Spielplan lassen sich die Spiele auswählen: nach Mannschaft, Gruppe und Feld, und auf Wunsch nur die ohne Endergebnis. Die Auswahl steht in der Adresse. So kannst du zum Beispiel einen Link zu den Spielen einer Mannschaft weitergeben.",
       ],
@@ -128,7 +130,7 @@ const de: Help = {
     },
     stammdaten: {
       title: "Stammdaten",
-      text: ["Vereine, Teams und Schiedsrichter, die immer wieder dabei sind, kannst du einmal in den Stammdaten anlegen. Ein Turnier bekommt davon eine Kopie. Spätere Änderungen an den Stammdaten verändern kein bestehendes Turnier.", "Ein neuer Verein bekommt seine Teams über „Bearbeiten“ in der Tabelle."],
+      text: ["Vereine, Teams und Schiedsrichter, die immer wieder dabei sind, kannst du einmal in den Stammdaten anlegen. Ein Turnier bekommt davon eine Kopie. Spätere Änderungen an den Stammdaten verändern kein bestehendes Turnier.", "Ändern können die Stammdaten Administratoren und Manager, ansehen kann sie jeder mit Konto. Ein neuer Verein bekommt seine Teams über „Bearbeiten“ in der Tabelle."],
     },
     halle: {
       title: "In der Halle ohne Internet",
@@ -136,6 +138,7 @@ const de: Help = {
         "Ein Rechner in der Halle kann das Turnier für den Spieltag übernehmen. Er braucht dafür eine eigene Installation und einmal eine Verbindung zum zentralen Server. Den Kopplungscode erzeugst du auf dem zentralen Server unter „Verwaltung“, „Hallen-Server“.",
         "Solange die Halle das Turnier hat, ist es auf dem zentralen Server gesperrt. Besteht eine Verbindung, gehen alle Änderungen von selbst dorthin. Nach dem Spieltag gibst du das Turnier zurück.",
         "Die Geräte der Helfer müssen im selben Netzwerk sein wie der Rechner in der Halle.",
+        "Fällt der Rechner in der Halle aus, kann die Turnierleitung die Sperre auf dem zentralen Server aufheben. Es gilt dann der Stand, der zuletzt dort angekommen ist.",
       ],
     },
     offline: {
@@ -161,6 +164,15 @@ const de: Help = {
         "Nach fünf falschen Versuchen ist die Anmeldung kurz gesperrt, bei weiteren Versuchen länger, höchstens 30 Minuten. Die Sperre endet von selbst.",
         "Passwort vergessen? Auf der Anmeldeseite kannst du einen Link anfordern. Verschickt der Server keine Mails, kann dir ein Administrator einen Link geben. Er kann auch die Zwei-Faktor-Anmeldung ausschalten, wenn du keinen Zugriff mehr auf die App hast.",
         "Ändert jemand anderes etwas an deinem Konto, siehst du beim nächsten Besuch einen Hinweis.",
+      ],
+    },
+    benutzer: {
+      title: "Benutzer und Rollen",
+      text: [
+        "Wer ein Konto braucht, bekommt eine Einladung. Einladen können Administratoren und Manager unter „Verwaltung“, „Benutzer“. Der Link darin gilt sieben Tage, danach lässt sich die Einladung erneut senden.",
+        "Ein Benutzer legt eigene Turniere an und arbeitet in denen mit, die ihm freigegeben sind. Ein Manager darf außerdem Personen einladen, die Stammdaten ändern und Vorlagen für den Spielmodus speichern. Ein Administrator sieht alle Turniere und alle Konten und pflegt die Einstellungen.",
+        "Auch ein Manager sieht fremde Turniere nur, wenn sie öffentlich sind oder ihm freigegeben wurden. In der Benutzerliste stehen bei ihm nur er selbst und die Personen, die er eingeladen hat.",
+        "Administratoren können die Rolle einer Person ändern, einen Link für ein neues Passwort erzeugen und ein Konto sperren. Wer gesperrt wird, ist sofort auf allen Geräten abgemeldet.",
       ],
     },
     einstellungen: {
@@ -225,7 +237,7 @@ const en: Help = {
         "Enter the teams or copy them from the master data. Below each team you can open the squad and up to three coaches or assistants.",
         "The squad is only needed if you use the digital match record or want to print a match report.",
         "After a team's first game, the rules no longer provide for late entries. The program then points this out in the squad but locks nothing.",
-        "A team with results can no longer be removed.",
+        "A team with results or a match record that has begun can no longer be removed.",
       ],
     },
     modus: {
@@ -254,16 +266,18 @@ const en: Help = {
         "Enter results directly next to the game. They are saved once both numbers are there and you leave the game. “Did not appear” scores the game for the other team.",
         "“Final” makes a result final. After that only the tournament management can change it.",
         "Once there are results, the schedule can no longer be created again.",
+        "If the tournament uses the digital match record, the results come from there. In the schedule only “Did not appear” remains.",
       ],
     },
     protokoll: {
       title: "Digital match record",
       text: [
         "The record captures throws, goals, fouls, time-outs and substitutions during the game. Open it in the schedule next to the game. You can use buttons or only the keyboard. All keys are listed on the page with the event list.",
-        "First choose the line-up, then start the clock. The clock stops by itself for a goal, foul, penalty throw or time-out. It only continues when you start it again.",
+        "First choose the line-up, then start the clock. The clock stops by itself for a goal, foul, penalty throw, team penalty or time-out. It only continues when you start it again.",
         "Nothing is really deleted: a wrong entry is struck and stays visible in the event list. At the end, the person who kept the record signs it.",
         "There is a separate display for the referees. Open it in a second window on the same computer and move it to the second screen.",
         "Please let only one device record at a time. If a second one does so too, the program warns you.",
+        "When you are done, close the record on the page with the event list. Only the tournament management can open it again. If you like, the management has to confirm every record, you set this in the rules. On the same page you can note that somebody else continues the record or that a team protests. After a protest or an abandoned game, the management can set a result.",
       ],
     },
     tabelle: {
@@ -278,7 +292,7 @@ const en: Help = {
       title: "Helpers, rights and public page",
       text: [
         "People who enter results or keep the match record do not need an account. Create a link and pass it on, most easily as a QR code. A new link signs out all devices that used the old one.",
-        "Anyone who helps to manage the tournament needs an account. Choose the person from the list. Only one QR code is shown at a time, so that nobody scans the wrong one.",
+        "Anyone who helps to manage the tournament needs an account. Choose the person from the list. It shows people you invited or who already have access to one of your tournaments. If somebody is missing, an administrator can help. People who should only look get the role “Read only”. Only one QR code is shown at a time, so that nobody scans the wrong one.",
         "At first nothing is shown on the public page. You release each part separately. Names of goal scorers only appear if you explicitly switch that on.",
         "In the public schedule, games can be filtered by team, group and field, or limited to those without a final result. The choice is part of the address, so you can share a link to the games of one team.",
       ],
@@ -299,7 +313,7 @@ const en: Help = {
     },
     stammdaten: {
       title: "Master data",
-      text: ["You can enter clubs, teams and referees that take part again and again once in the master data. A tournament receives a copy. Later changes to the master data do not affect existing tournaments.", "You add the teams of a club with “Edit” in the table."],
+      text: ["You can enter clubs, teams and referees that take part again and again once in the master data. A tournament receives a copy. Later changes to the master data do not affect existing tournaments.", "Administrators and managers can change the master data, everybody with an account can look at it. You add the teams of a club with “Edit” in the table."],
     },
     halle: {
       title: "At the venue without internet",
@@ -307,6 +321,7 @@ const en: Help = {
         "A computer at the venue can take over the tournament for the matchday. It needs its own installation and, once, a connection to the central server. You create the pairing code on the central server under “Administration”, “Venue server”.",
         "While the venue holds the tournament, it is locked on the central server. Whenever there is a connection, all changes go there by themselves. After the matchday you return the tournament.",
         "The helpers' devices must be on the same network as the computer at the venue.",
+        "If the computer at the venue breaks down, the tournament management can remove the lock on the central server. What arrived there last then counts.",
       ],
     },
     offline: {
@@ -332,6 +347,15 @@ const en: Help = {
         "After five wrong attempts, signing in is blocked briefly, and longer after further attempts, at most 30 minutes. The block ends by itself.",
         "Forgot your password? You can request a link on the sign-in page. If the server does not send email, an administrator can give you a link. They can also switch off two-factor sign-in if you no longer have access to the app.",
         "If somebody else changes something about your account, you will see a notice on your next visit.",
+      ],
+    },
+    benutzer: {
+      title: "Users and roles",
+      text: [
+        "People who need an account receive an invitation. Administrators and managers can invite under “Administration”, “Users”. The link in it is valid for seven days, after that the invitation can be sent again.",
+        "A user creates tournaments of their own and works on those they have been given access to. A manager can also invite people, change the master data and save templates for the format. An administrator sees all tournaments and all accounts and looks after the settings.",
+        "Managers too see other people's tournaments only if these are public or they have been given access. Their list of users shows only themselves and the people they invited.",
+        "Administrators can change a person's role, create a link for a new password and lock an account. Whoever is locked is signed out on all devices immediately.",
       ],
     },
     einstellungen: {
@@ -396,7 +420,7 @@ const fr: Help = {
         "Saisissez les équipes ou reprenez-les des données de base. Sous chaque équipe, vous pouvez ouvrir l'effectif et jusqu'à trois entraîneurs ou accompagnateurs.",
         "L'effectif n'est nécessaire que si vous utilisez la feuille de match numérique ou voulez imprimer une feuille de match.",
         "Après le premier match d'une équipe, les règles ne prévoient plus d'inscriptions tardives. Le programme le signale alors dans l'effectif, mais ne bloque rien.",
-        "Une équipe qui a des résultats ne peut plus être retirée.",
+        "Une équipe qui a des résultats ou une feuille de match commencée ne peut plus être retirée.",
       ],
     },
     modus: {
@@ -425,16 +449,18 @@ const fr: Help = {
         "Saisissez les résultats directement près du match. Ils sont enregistrés dès que les deux nombres sont là et que vous quittez le match. « Forfait » compte le match pour l'autre équipe.",
         "« Définitif » rend un résultat définitif. Seule la direction du tournoi peut ensuite le modifier.",
         "Dès qu'il y a des résultats, le calendrier ne peut plus être recréé.",
+        "Si le tournoi utilise la feuille de match numérique, les résultats en proviennent. Dans le calendrier, il ne reste alors que « Forfait ».",
       ],
     },
     protokoll: {
       title: "Feuille de match numérique",
       text: [
         "La feuille enregistre les lancers, les buts, les fautes, les temps morts et les remplacements pendant le match. Ouvrez-la dans le calendrier, près du match. Elle s'utilise avec des boutons ou entièrement au clavier. Toutes les touches sont indiquées sur la page du déroulement.",
-        "Choisissez d'abord la composition, puis démarrez le chronomètre. Il s'arrête tout seul en cas de but, de faute, de tir de pénalité ou de temps mort. Il ne repart que lorsque vous le redémarrez.",
+        "Choisissez d'abord la composition, puis démarrez le chronomètre. Il s'arrête tout seul en cas de but, de faute, de tir de pénalité, de pénalité d'équipe ou de temps mort. Il ne repart que lorsque vous le redémarrez.",
         "Rien n'est vraiment supprimé : une saisie erronée est barrée et reste visible dans le déroulement. À la fin, la personne qui a tenu la feuille la signe.",
         "Il existe un affichage séparé pour les arbitres. Ouvrez-le dans une deuxième fenêtre sur le même ordinateur et déplacez-la sur le deuxième écran.",
         "Un seul appareil doit écrire à la fois. Si un deuxième écrit aussi, le programme vous avertit.",
+        "Quand vous avez terminé, clôturez la feuille sur la page du déroulement. Seule la direction du tournoi peut la rouvrir. Si vous le souhaitez, elle doit confirmer chaque feuille, cela se règle dans les règles. Sur la même page, vous pouvez noter qu'une autre personne continue la feuille ou qu'une équipe dépose une réclamation. Après une réclamation ou un match interrompu, la direction peut fixer un résultat.",
       ],
     },
     tabelle: {
@@ -449,7 +475,7 @@ const fr: Help = {
       title: "Aides, droits et page publique",
       text: [
         "Pour saisir des résultats ou tenir la feuille de match, aucun compte n'est nécessaire. Créez un lien et transmettez-le, le plus simple étant le code QR. Un nouveau lien déconnecte tous les appareils qui ont utilisé l'ancien.",
-        "Pour participer à la direction du tournoi, il faut un compte. Choisissez la personne dans la liste. Un seul code QR est affiché à la fois, pour que personne ne scanne le mauvais.",
+        "Pour participer à la direction du tournoi, il faut un compte. Choisissez la personne dans la liste. Elle contient les personnes que vous avez invitées ou qui ont déjà accès à l'un de vos tournois. S'il manque quelqu'un, un administrateur peut aider. Pour seulement consulter, il y a le rôle « Lecture seule ». Un seul code QR est affiché à la fois, pour que personne ne scanne le mauvais.",
         "Au départ, rien n'est visible sur la page publique. Vous publiez chaque partie séparément. Les noms des buteurs n'apparaissent que si vous l'activez expressément.",
         "Dans le calendrier public, on peut choisir les matchs par équipe, groupe et terrain, ou seulement ceux sans résultat final. Le choix figure dans l'adresse : vous pouvez donc partager un lien vers les matchs d'une équipe.",
       ],
@@ -470,7 +496,7 @@ const fr: Help = {
     },
     stammdaten: {
       title: "Données de base",
-      text: ["Vous pouvez saisir une fois pour toutes dans les données de base les clubs, équipes et arbitres qui reviennent régulièrement. Un tournoi en reçoit une copie. Les modifications ultérieures des données de base ne changent aucun tournoi existant.", "Vous ajoutez les équipes d'un club avec « Modifier » dans le tableau."],
+      text: ["Vous pouvez saisir une fois pour toutes dans les données de base les clubs, équipes et arbitres qui reviennent régulièrement. Un tournoi en reçoit une copie. Les modifications ultérieures des données de base ne changent aucun tournoi existant.", "Les administrateurs et les gestionnaires peuvent modifier les données de base, toute personne ayant un compte peut les consulter. Vous ajoutez les équipes d'un club avec « Modifier » dans le tableau."],
     },
     halle: {
       title: "Dans la salle sans Internet",
@@ -478,6 +504,7 @@ const fr: Help = {
         "Un ordinateur dans la salle peut reprendre le tournoi pour la journée. Il lui faut sa propre installation et, une fois, une connexion au serveur central. Vous créez le code d'association sur le serveur central sous « Gestion », « Serveur de salle ».",
         "Tant que la salle détient le tournoi, il est verrouillé sur le serveur central. Dès qu'il y a une connexion, toutes les modifications y sont envoyées automatiquement. Après la journée, vous rendez le tournoi.",
         "Les appareils des aides doivent être sur le même réseau que l'ordinateur de la salle.",
+        "Si l'ordinateur de la salle tombe en panne, la direction du tournoi peut lever le verrou sur le serveur central. Les dernières données reçues font alors foi.",
       ],
     },
     offline: {
@@ -503,6 +530,15 @@ const fr: Help = {
         "Après cinq échecs, la connexion est bloquée brièvement, puis plus longtemps en cas de nouveaux échecs, au maximum 30 minutes. Le blocage se termine tout seul.",
         "Mot de passe oublié ? Vous pouvez demander un lien sur la page de connexion. Si le serveur n'envoie pas d'e-mails, un administrateur peut vous donner un lien. Il peut aussi désactiver la connexion à deux facteurs si vous n'avez plus accès à l'application.",
         "Si quelqu'un d'autre modifie votre compte, un avis s'affiche à votre prochaine visite.",
+      ],
+    },
+    benutzer: {
+      title: "Utilisateurs et rôles",
+      text: [
+        "Les personnes qui ont besoin d'un compte reçoivent une invitation. Les administrateurs et les gestionnaires peuvent inviter sous « Gestion », « Utilisateurs ». Le lien est valable sept jours, ensuite l'invitation peut être renvoyée.",
+        "Un utilisateur crée ses propres tournois et travaille dans ceux auxquels il a accès. Un gestionnaire peut aussi inviter des personnes, modifier les données de base et enregistrer des modèles de formule. Un administrateur voit tous les tournois et tous les comptes et gère les paramètres.",
+        "Un gestionnaire aussi ne voit les tournois des autres que s'ils sont publics ou s'il y a accès. Sa liste d'utilisateurs ne contient que lui-même et les personnes qu'il a invitées.",
+        "Les administrateurs peuvent changer le rôle d'une personne, créer un lien pour un nouveau mot de passe et bloquer un compte. Une personne bloquée est aussitôt déconnectée sur tous les appareils.",
       ],
     },
     einstellungen: {
@@ -567,7 +603,7 @@ const it: Help = {
         "Inserisci le squadre o prendile dai dati di base. Sotto ogni squadra puoi aprire la rosa e fino a tre allenatori o accompagnatori.",
         "La rosa serve solo se usi il referto digitale o vuoi stampare un referto di gara.",
         "Dopo la prima partita di una squadra, le regole non prevedono più iscrizioni tardive. Il programma lo segnala nella rosa, ma non blocca nulla.",
-        "Una squadra con risultati non può più essere rimossa.",
+        "Una squadra con risultati o con un referto iniziato non può più essere rimossa.",
       ],
     },
     modus: {
@@ -596,16 +632,18 @@ const it: Help = {
         "Inserisci i risultati direttamente accanto alla partita. Vengono salvati quando ci sono entrambi i numeri e lasci la partita. «Assente» assegna la partita all'altra squadra.",
         "«Definitivo» rende definitivo un risultato. Dopo può modificarlo solo la direzione del torneo.",
         "Appena ci sono risultati, il calendario non può più essere creato di nuovo.",
+        "Se il torneo usa il referto digitale, i risultati arrivano da lì. Nel calendario resta solo «Assente».",
       ],
     },
     protokoll: {
       title: "Referto digitale",
       text: [
         "Il referto registra tiri, reti, falli, time-out e sostituzioni durante la partita. Aprilo nel calendario accanto alla partita. Si usa con i pulsanti o interamente con la tastiera. Tutti i tasti sono elencati nella pagina con la cronologia.",
-        "Scegli prima la formazione, poi avvia il cronometro. Si ferma da solo in caso di rete, fallo, tiro di rigore o time-out. Riparte solo quando lo avvii di nuovo.",
+        "Scegli prima la formazione, poi avvia il cronometro. Si ferma da solo in caso di rete, fallo, tiro di rigore, rigore di squadra o time-out. Riparte solo quando lo avvii di nuovo.",
         "Niente viene davvero eliminato: un inserimento sbagliato viene cancellato e resta visibile nella cronologia. Alla fine firma chi ha tenuto il referto.",
         "Per gli arbitri c'è uno schermo separato. Aprilo in una seconda finestra sullo stesso computer e spostala sul secondo schermo.",
         "Fai scrivere un solo dispositivo alla volta. Se ne scrive anche un secondo, il programma ti avvisa.",
+        "Quando hai finito, chiudi il referto nella pagina con la cronologia. Può riaprirlo solo la direzione del torneo. Se vuoi, la direzione deve confermare ogni referto, lo imposti nelle regole. Nella stessa pagina puoi annotare che un'altra persona continua il referto o che una squadra fa reclamo. Dopo un reclamo o una partita interrotta, la direzione può stabilire un risultato.",
       ],
     },
     tabelle: {
@@ -620,7 +658,7 @@ const it: Help = {
       title: "Aiutanti, diritti e pagina pubblica",
       text: [
         "Chi inserisce risultati o tiene il referto non ha bisogno di un account. Crea un link e passalo, il modo più semplice è il codice QR. Un nuovo link disconnette tutti i dispositivi che hanno usato quello vecchio.",
-        "Chi aiuta a dirigere il torneo ha bisogno di un account. Scegli la persona dall'elenco. Si vede un solo codice QR alla volta, così nessuno scansiona quello sbagliato.",
+        "Chi aiuta a dirigere il torneo ha bisogno di un account. Scegli la persona dall'elenco. Contiene chi hai invitato o chi ha già accesso a uno dei tuoi tornei. Se manca qualcuno, può aiutare un amministratore. Per chi deve solo guardare c'è il ruolo «Sola lettura». Si vede un solo codice QR alla volta, così nessuno scansiona quello sbagliato.",
         "All'inizio nella pagina pubblica non si vede nulla. Rendi visibile ogni parte separatamente. I nomi dei marcatori compaiono solo se lo attivi espressamente.",
         "Nel calendario pubblico si possono scegliere le partite per squadra, girone e campo, oppure solo quelle senza risultato finale. La scelta è nell'indirizzo: puoi quindi condividere un link alle partite di una squadra.",
       ],
@@ -641,7 +679,7 @@ const it: Help = {
     },
     stammdaten: {
       title: "Dati di base",
-      text: ["Puoi inserire una volta sola nei dati di base le società, le squadre e gli arbitri che partecipano regolarmente. Un torneo ne riceve una copia. Le modifiche successive ai dati di base non cambiano i tornei esistenti.", "Le squadre di una società si aggiungono con «Modifica» nella tabella."],
+      text: ["Puoi inserire una volta sola nei dati di base le società, le squadre e gli arbitri che partecipano regolarmente. Un torneo ne riceve una copia. Le modifiche successive ai dati di base non cambiano i tornei esistenti.", "Amministratori e gestori possono modificare i dati di base, chiunque abbia un account può guardarli. Le squadre di una società si aggiungono con «Modifica» nella tabella."],
     },
     halle: {
       title: "In palestra senza Internet",
@@ -649,6 +687,7 @@ const it: Help = {
         "Un computer in palestra può prendere in carico il torneo per la giornata di gara. Ha bisogno di una propria installazione e, una volta, di una connessione al server centrale. Il codice di associazione lo crei sul server centrale sotto «Gestione», «Server di palestra».",
         "Finché il torneo è in palestra, sul server centrale è bloccato. Quando c'è una connessione, tutte le modifiche vi arrivano da sole. Dopo la giornata restituisci il torneo.",
         "I dispositivi degli aiutanti devono essere nella stessa rete del computer in palestra.",
+        "Se il computer in palestra si guasta, la direzione del torneo può togliere il blocco sul server centrale. Vale allora l'ultimo stato arrivato lì.",
       ],
     },
     offline: {
@@ -674,6 +713,15 @@ const it: Help = {
         "Dopo cinque tentativi sbagliati l'accesso è bloccato per poco, con altri tentativi più a lungo, al massimo 30 minuti. Il blocco finisce da solo.",
         "Password dimenticata? Nella pagina di accesso puoi richiedere un link. Se il server non invia e-mail, un amministratore può darti un link. Può anche disattivare l'accesso a due fattori, se non hai più accesso all'app.",
         "Se qualcun altro cambia qualcosa nel tuo account, alla prossima visita vedi un avviso.",
+      ],
+    },
+    benutzer: {
+      title: "Utenti e ruoli",
+      text: [
+        "Chi ha bisogno di un account riceve un invito. Possono invitare amministratori e gestori sotto «Gestione», «Utenti». Il link vale sette giorni, poi l'invito si può inviare di nuovo.",
+        "Un utente crea i propri tornei e lavora in quelli a cui ha accesso. Un gestore può inoltre invitare persone, modificare i dati di base e salvare modelli di formula. Un amministratore vede tutti i tornei e tutti gli account e cura le impostazioni.",
+        "Anche un gestore vede i tornei altrui solo se sono pubblici o se ha ricevuto l'accesso. Nel suo elenco degli utenti ci sono solo lui e le persone che ha invitato.",
+        "Gli amministratori possono cambiare il ruolo di una persona, creare un link per una nuova password e bloccare un account. Chi viene bloccato è subito disconnesso da tutti i dispositivi.",
       ],
     },
     einstellungen: {

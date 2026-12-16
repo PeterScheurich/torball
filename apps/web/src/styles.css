@@ -1,7 +1,7 @@
 /* look.ts sets data-theme etc. on <html> from the settings of the person. Text always in full contrast; nothing is told by colour alone. */
 :root {
   color-scheme: light dark;
-  /* Palette of the first version; borders of input fields are darker than there (3:1 is required). */
+  /* Borders of input fields need a contrast of 3:1. */
   --bg: #ffffff;
   --panel: #f4f3ec;
   --text: #1f2028;

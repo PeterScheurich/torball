@@ -923,7 +923,8 @@ export const it: Texts = {
     points: "Punti",
     tie: (from, to, names) => `Pari merito per i posti da ${from} a ${to} (${names}). Le regole non decidono, l'ordine lo stabilisce la direzione del torneo.`,
   },
-  demo: { title: "Demo per provare.", text: "Usa solo nomi inventati. Altre persone che provano possono vedere i tuoi dati, che possono essere cancellati in qualsiasi momento.", own: "Installazione propria" },
+  demo: { title: "Demo per provare.", text: "Usa solo nomi inventati. Altre persone che provano possono vedere i tuoi dati, che possono essere cancellati in qualsiasi momento.", own: "Installazione propria", guide: "Guida per chi prova l'app" },
+  about: { intro: "È la prima volta che sei qui? L'app aiuta a preparare e gestire tornei di torball.", link: "L'app in breve", footer: "Informazioni sull'app" },
   update: { text: "È disponibile una nuova versione dell'app. Ricarica la pagina appena hai finito di scrivere.", reload: "Ricarica", later: "Più tardi" },
   sync: {
     synced: "Tutto è sul server.",

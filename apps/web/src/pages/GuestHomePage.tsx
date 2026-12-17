@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.ts";
+import { AppIntro } from "../components/AppIntro.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { TournamentList } from "../components/TournamentList.tsx";
 import { t } from "../i18n.ts";
@@ -21,11 +22,18 @@ export function GuestHomePage() {
     api<Entry[]>("GET", "/public/tournaments").then(setList, () => setList([]));
   }, []);
   if (!list) return <p>{t.loading}</p>;
-  if (list.length === 0) return <LoginPage />;
+  if (list.length === 0)
+    return (
+      <>
+        <LoginPage />
+        <AppIntro />
+      </>
+    );
 
   return (
     <>
       <PageHeading>{t.nav.tournaments}</PageHeading>
+      <AppIntro />
       <TournamentList entries={list.map((x) => ({ ...x, to: `/oeffentlich/${x.id}`, notes: [] }))} />
     </>
   );

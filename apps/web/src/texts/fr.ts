@@ -923,7 +923,8 @@ export const fr: Texts = {
     points: "Points",
     tie: (from, to, names) => `Égalité pour les places ${from} à ${to} (${names}). Les règles ne tranchent pas, la direction du tournoi fixe l'ordre.`,
   },
-  demo: { title: "Démo pour essayer.", text: "N'utilisez que des noms inventés. D'autres testeurs peuvent voir vos saisies et les données peuvent être supprimées à tout moment.", own: "Votre propre installation" },
+  demo: { title: "Démo pour essayer.", text: "N'utilisez que des noms inventés. D'autres testeurs peuvent voir vos saisies et les données peuvent être supprimées à tout moment.", own: "Votre propre installation", guide: "Guide pour les testeurs" },
+  about: { intro: "Vous découvrez l'application ? Elle aide à préparer et à mener des tournois de torball.", link: "L'application en bref", footer: "À propos de l'application" },
   update: { text: "Une nouvelle version de l'application est disponible. Rechargez la page dès que vous avez terminé votre saisie.", reload: "Recharger", later: "Plus tard" },
   sync: {
     synced: "Tout est sur le serveur.",

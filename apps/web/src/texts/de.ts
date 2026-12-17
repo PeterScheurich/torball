@@ -932,7 +932,8 @@ export const de = {
     tie: (from: number, to: number, names: string) =>
       `Gleichstand auf den Plätzen ${from} bis ${to} (${names}). Die Regeln entscheiden das nicht, die Turnierleitung legt die Reihenfolge fest.`,
   },
-  demo: { title: "Demo zum Ausprobieren.", text: "Nimm nur erfundene Namen. Andere Testende können sehen, was du eingibst, und die Daten können jederzeit gelöscht werden.", own: "Eigene Installation" },
+  demo: { title: "Demo zum Ausprobieren.", text: "Nimm nur erfundene Namen. Andere Testende können sehen, was du eingibst, und die Daten können jederzeit gelöscht werden.", own: "Eigene Installation", guide: "Anleitung für Testende" },
+  about: { intro: "Neu hier? Torball-Turniere hilft beim Planen und Durchführen von Turnieren.", link: "Die App kurz vorgestellt", footer: "Über die App" },
   update: { text: "Es gibt eine neue Fassung der App. Lade neu, sobald du mit deiner Eingabe fertig bist.", reload: "Neu laden", later: "Später" },
   sync: {
     synced: "Alles auf dem Server.",

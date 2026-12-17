@@ -923,7 +923,8 @@ export const en: Texts = {
     points: "Points",
     tie: (from, to, names) => `Tie for places ${from} to ${to} (${names}). The rules do not decide this, the tournament management sets the order.`,
   },
-  demo: { title: "Demo for trying things out.", text: "Please use made-up names only. Other testers may see what you enter, and the data can be deleted at any time.", own: "Your own installation" },
+  demo: { title: "Demo for trying things out.", text: "Please use made-up names only. Other testers may see what you enter, and the data can be deleted at any time.", own: "Your own installation", guide: "Guide for testers" },
+  about: { intro: "New here? Torball Tournaments helps you plan and run tournaments.", link: "The app at a glance", footer: "About the app" },
   update: { text: "There is a new version of the app. Reload as soon as you have finished what you are typing.", reload: "Reload", later: "Later" },
   sync: {
     synced: "Everything is on the server.",

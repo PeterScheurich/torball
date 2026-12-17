@@ -7,6 +7,7 @@ import { AccountMenu, HelpLink, LookMenu, ManageMenu } from "./components/Header
 import { AccountNotices } from "./components/AccountNotices.tsx";
 import { UpdateNotice } from "./components/UpdateNotice.tsx";
 import { t } from "./i18n.ts";
+import { TEST_GUIDE_URL } from "./links.ts";
 import { LookPage } from "./pages/LookPage.tsx";
 import { ImprintPage, PrivacyPage } from "./pages/LegalPages.tsx";
 import { LoginPage } from "./pages/LoginPage.tsx";
@@ -77,7 +78,8 @@ function Shell() {
       </header>
       {demo && (
         <p className="demo-note no-print">
-          <strong>{t.demo.title}</strong> {t.demo.text} <Link to="/hilfe#eigene">{t.demo.own}</Link>
+          <strong>{t.demo.title}</strong> {t.demo.text} <a href={TEST_GUIDE_URL}>{t.demo.guide}</a>{" · "}
+          <Link to="/hilfe#eigene">{t.demo.own}</Link>
         </p>
       )}
       <main id="main" tabIndex={-1}>

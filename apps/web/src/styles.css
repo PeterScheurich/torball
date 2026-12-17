@@ -142,6 +142,10 @@ input, select, textarea { font: inherit; padding: calc(var(--control) / 2 - 0.87
 .notice-bottom .notice:not(:empty) { background: var(--panel); border: 1px solid var(--line); }
 .notice-bottom .notice:empty { border: 1px solid transparent; }
 
+.app-intro { display: flex; gap: 0.5rem 1rem; align-items: center; margin: 0.75rem 0 1.25rem; }
+.app-intro img { flex: none; border-radius: 0.375rem; }
+.app-intro p { margin: 0; max-width: 42rem; }
+.app-intro a { display: inline-block; }
 .demo-note { margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; background: var(--panel); border-left: 0.375rem solid var(--focus); }
 /* At the lower edge: it appears without moving what somebody is working on. */
 .update-notice { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; padding: 0.75rem; background: var(--panel); border: 1px solid var(--border); border-left: 0.375rem solid var(--accent); }

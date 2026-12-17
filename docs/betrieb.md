@@ -18,6 +18,17 @@ die Anmeldung. Das Skript bricht in dem Fall ab, bevor es etwas ändert.
 5. Im Browser das erste Konto mit dem angezeigten Einrichtungs-Code anlegen, danach unter „Verwaltung“,
    „Einstellungen“ die Angaben für Impressum und E-Mail eintragen.
 
+6. Empfohlen: `--proxy=ADRESSE` mit der Adresse des Reverse-Proxys (geht auch beim Aktualisieren). Dann darf
+   nur er der App sagen, von wo eine Anfrage kommt. Ohne die Angabe darf das jedes Gerät in einem privaten
+   Netz, und wer im selben Netz steht, kann so die Grenzen je Adresse umgehen. `--proxy=keiner` nimmt es
+   zurück. In `server.env` steht es als `TRUST_PROXY`.
+
+**Abgeschottet** (Sicherheitsprüfung 17.12.2026): Der Dienst läuft ohne Rechte von root, darf nirgends
+schreiben, sieht keine Geräte, keine fremden Prozesse und keine Kernel-Einstellungen. Wie dicht das ist, zeigt
+`systemd-analyze security torball-turniere`. Bei der ersten Einrichtung kommen außerdem automatische
+Sicherheitsupdates des Systems dazu (`unattended-upgrades`, ohne Neustart). Auf einem schon eingerichteten
+Server holt man das mit `sudo apt-get install unattended-upgrades` nach.
+
 **Aktualisieren** geht genauso, nur ohne `--adresse`. Vorher wird gesichert. Startet die neue Version nicht,
 kommt die alte zurück.
 
@@ -73,6 +84,13 @@ Zwei Schritte. Der erste ist geprüft, der zweite ist ein Entwurf.
    (ohne Byte-Order-Mark, nur beim ersten Mal). Danach legt es den Windows-Dienst `TorballTurniere`
    an und zeigt den Einrichtungs-Code für das erste Konto.
 
+   Rechte (Sicherheitsprüfung 17.12.2026): Ein neuer Ordner direkt unter `C:\` erbt sonst „Authentifizierte
+   Benutzer: Ändern“. Jedes Konto auf dem Rechner könnte dann die App oder CouchDB austauschen, und beide
+   laufen als Dienst. `C:\Torball-Turniere` bekommt deshalb eigene Rechte: Ändern dürfen nur Administratoren
+   und SYSTEM, die App lesen alle, die CouchDB-Daten niemand sonst. Eine selbst installierte CouchDB wird auf
+   `127.0.0.1` festgelegt, bei einer vorhandenen gibt es nur einen Hinweis. Die Rechte-Befehle sind an einem
+   Testordner geprüft, nicht in einem echten Durchlauf.
+
    Ein Update ist derselbe Installer mit einem neueren Paket. Die Daten und `server.env` bleiben
    erhalten.
 
@@ -93,6 +111,11 @@ vorhandene CouchDB bleibt unberührt. Im selben Linux-Paket liegt dafür ein zwe
 - `--demo` zeigt auf jeder Seite, dass es eine Demo ist, und hält Suchmaschinen fern. Ohne die Angabe
   entsteht eine normale Installation.
 - `--port=3201` nimmt einen anderen Port als 3200.
+- `--proxy=ADRESSE` wie oben beim eigenen Server, auch beim Aktualisieren. Zeigt die App danach für alle
+  dieselbe Adresse, reicht Docker die Anfragen über sein eigenes Netz weiter: dann dieses Netz mit angeben.
+- Abgeschottet: Die Datenbank hängt in einem Netz ohne Weg nach draußen. Der App-Container ist schreibgeschützt,
+  hat keine Linux-Sonderrechte und kann keine dazugewinnen. CouchDB behält nur die fünf Rechte, die ihr
+  Startskript zum Wechsel auf den eigenen Benutzer braucht.
 - Das Skript installiert Docker aus den Paketquellen des Systems, falls es fehlt. Vorher zeigt es, was es
   tut, und fragt.
 - Aktualisieren: dasselbe Skript aus dem neuen Paket mit demselben `--name`. Einstellungen und Daten bleiben.

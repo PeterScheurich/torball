@@ -110,7 +110,7 @@ test("settings, mail, backup and emergency access", { skip: !enabled }, async (t
   const guest = client();
   await admin.call("POST", "/api/setup", { name: "Admin", email: "admin@example.org", password: PW });
   const manager = client();
-  const invited = await admin.call("POST", "/api/users", { name: "Mia", email: "mia@example.org", globalRole: "manager" });
+  const invited = await admin.call("POST", "/api/users", { name: "Mia", email: "mia@example.org", globalRole: "manager", password: PW });
   await manager.call("POST", "/api/token/use", { token: invited.json.link.split("#t=")[1], password: PW });
   const put = (body: unknown) => admin.call("PUT", "/api/settings", body);
 
@@ -148,13 +148,83 @@ test("settings, mail, backup and emergency access", { skip: !enabled }, async (t
     assert.deepEqual([r.json.mailed, r.json.link], [true, undefined]);
     assert.match(decoded(mails.at(-1)!), /https:\/\/turniere\.example\.org\/konto#t=/);
     // A forged address in the request must not get into the link.
+    const before = mails.length;
     await guest.call("POST", "/api/password/forgot", { email: "mia@example.org" }, { "x-forwarded-host": "evil.example.com" });
+    // The mail goes out after the answer (see the next test).
+    for (let i = 0; i < 50 && mails.length === before; i++) await new Promise((r) => setTimeout(r, 100));
     assert.match(decoded(mails.at(-1)!), /https:\/\/turniere\.example\.org\/konto#t=/);
     assert.ok(!mails.at(-1)!.includes("evil"));
     await put({ mailOn: false });
     const count = mails.length;
     assert.ok((await admin.call("POST", "/api/users", { name: "Eva", email: "eva@example.org" })).json.link);
     assert.equal(mails.length, count, "switched off nothing is sent");
+  });
+
+  // Security review 2026-12-17: the answer waited for the mail server only when the address had an
+  // account - a slow mail server told everybody which addresses are registered.
+  await t.test("forgot password answers before the mail server does", async () => {
+    const silent = createServer(() => {}); // accepts, never greets
+    await new Promise<void>((done) => silent.listen(0, "127.0.0.1", done));
+    try {
+      await put({ mailPort: portOf(silent), mailPassword: MAIL_PW, mailOn: true });
+      for (const email of ["mia@example.org", "nobody@example.org"]) {
+        const start = Date.now();
+        const r = await guest.call("POST", "/api/password/forgot", { email });
+        assert.equal(r.status, 200);
+        assert.ok(Date.now() - start < 2000, `${email}: ${Date.now() - start} ms`);
+      }
+    } finally {
+      await put({ mailPort: smtpPort, mailPassword: MAIL_PW, mailOn: false });
+      silent.close();
+    }
+  });
+
+  const waitForMail = async (count: number) => {
+    for (let i = 0; i < 50 && mails.length <= count; i++) await new Promise((r) => setTimeout(r, 100));
+    return mails.at(-1)!;
+  };
+
+  // Security review 2026-12-17: a new address took effect at once. A typo, or an address that is not
+  // the person's own, locked them out of every later mail (new password!) without anyone noticing.
+  await t.test("with mail, a new address counts only once its owner confirms it", async () => {
+    await put({ mailOn: true });
+    const count = mails.length;
+    const asked = await manager.call("PUT", "/api/me", { email: "mia.neu@example.org", password: PW });
+    assert.equal(asked.status, 200);
+    assert.deepEqual([asked.json.email, asked.json.emailPending], ["mia@example.org", "mia.neu@example.org"]);
+    const mail = decoded(await waitForMail(count));
+    assert.match(mail, /^To: mia\.neu@example\.org$/m);
+    const token = mail.match(/#t=([\w-]+)/)![1]!;
+
+    assert.equal((await guest.call("POST", "/api/token/use", { token, password: "ein-ganz-neues-passwort-hier" })).status, 404, "never a password");
+    assert.deepEqual((await guest.call("POST", "/api/token/check", { token })).json, { kind: "email", name: "Mia", email: "mia.neu@example.org" });
+    assert.equal((await manager.call("GET", "/api/me")).json.email, "mia@example.org", "nothing changed yet");
+
+    const before = mails.length;
+    assert.equal((await guest.call("POST", "/api/token/email", { token })).status, 200);
+    assert.equal((await manager.call("GET", "/api/me")).json.email, "mia.neu@example.org");
+    assert.match(await waitForMail(before), /^To: mia@example\.org$/m, "the old address hears of it");
+    assert.equal((await guest.call("POST", "/api/token/email", { token })).status, 404, "once");
+    await put({ mailOn: false });
+    // Without mail there is nothing to confirm with: the address counts at once (and the later tests
+    // find Mia where they expect her).
+    const back = await manager.call("PUT", "/api/me", { email: "mia@example.org", password: PW });
+    assert.deepEqual([back.json.email, back.json.emailPending], ["mia@example.org", undefined]);
+  });
+
+  // Security review 2026-12-17: the stored mail password went to whatever server was set next. Whoever
+  // got hold of an admin session could point the app at their own server and read it there.
+  await t.test("a different mail server needs the mail password again", async () => {
+    for (const change of [{ mailHost: "other.example.org" }, { mailPort: 2525 }, { mailSecurity: "tls" }, { mailUser: "someone-else" }]) {
+      await put({ mailHost: "127.0.0.1", mailPort: smtpPort, mailSecurity: "none", mailUser: "app", mailPassword: MAIL_PW });
+      assert.equal((await admin.call("GET", "/api/settings")).json.mailPasswordSet, true);
+      const r = await put(change);
+      assert.equal(r.json.mailPasswordSet, false, JSON.stringify(change));
+    }
+    // Together with a new password it stays, and the same values change nothing.
+    assert.equal((await put({ mailHost: "127.0.0.1", mailPassword: MAIL_PW })).json.mailPasswordSet, true);
+    assert.equal((await put({ mailHost: "127.0.0.1", mailUser: "someone-else" })).json.mailPasswordSet, true);
+    await put({ mailUser: "app", mailPassword: MAIL_PW });
   });
 
   const file = join(folder, "a.gz");

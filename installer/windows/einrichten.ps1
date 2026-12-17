@@ -2,6 +2,7 @@
 # Administratorrechten). ENTWURF - noch nicht auf einem echten Windows gelaufen.
 #
 # Was es tut, in dieser Reihenfolge:
+#   0. Programmordner C:\Torball-Turniere: nur Administratoren duerfen dort etwas aendern
 #   1. Datenordner %ProgramData%\Torball-Turniere mit engen Rechten
 #   2. CouchDB: vorhanden pruefen, sonst das mitgelieferte MSI installieren (falls im Paket)
 #   3. CouchDB fuer die App einstellen (Proxy-Anmeldung mit Geheimnis), danach Neustart
@@ -21,6 +22,7 @@ param(
     [switch]$Unbeaufsichtigt
 )
 $ErrorActionPreference = "Stop"
+$SelbstInstalliert = $false
 $Paket = $PSScriptRoot
 $Daten = Join-Path $env:ProgramData "Torball-Turniere"
 $EnvDatei = Join-Path $Daten "server.env"
@@ -75,6 +77,19 @@ function Get-FreierPort([int]$Ab = 3200) {
     throw "Kein freier Anschluss zwischen $Ab und $($Ab + 99) gefunden."
 }
 
+# ---------- 0. Programmordner ----------
+# Ein neuer Ordner direkt unter C:\ erbt von dort "Authentifizierte Benutzer: Aendern". Dann koennte
+# jedes Konto auf diesem Rechner die App oder CouchDB austauschen - und beide laufen als Dienst, CouchDB
+# sogar als SYSTEM (Sicherheitspruefung 2026-12-17). Deshalb: der Ordner selbst bekommt eigene Rechte,
+# alles darunter erbt sie wieder (/reset). Nie /inheritance:r mit /T ueber den Baum (siehe oben).
+$Programm = "C:\Torball-Turniere"
+if (-not (Test-Path $Programm)) { New-Item -ItemType Directory -Path $Programm | Out-Null }
+icacls $Programm /inheritance:r /grant:r "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" | Out-Null
+icacls "$Programm\*" /reset /T /C /Q | Out-Null
+# Die App lesen und starten duerfen alle Benutzer (Verknuepfung) und der Dienst (LocalService).
+# Die Daten von CouchDB im Ordner daneben bleiben Administratoren und SYSTEM vorbehalten.
+icacls $Paket /grant "*S-1-5-32-545:(OI)(CI)RX" "*S-1-5-19:(OI)(CI)RX" | Out-Null
+
 # ---------- 1. Datenordner ----------
 if (-not (Test-Path $Daten)) {
     New-Item -ItemType Directory -Path $Daten | Out-Null
@@ -112,6 +127,7 @@ if (-not (Test-Url "$CouchUrl/")) {
     Write-OhneBom $AdminDatei "admin`n$pw`n"
     icacls $AdminDatei /inheritance:r /grant:r "*S-1-5-32-544:F" "*S-1-5-18:F" | Out-Null
     $Admin = New-Object pscredential("admin", (ConvertTo-SecureString $pw -AsPlainText -Force))
+    $SelbstInstalliert = $true
     for ($i = 0; $i -lt 60 -and -not (Test-Url "$CouchUrl/"); $i++) { Start-Sleep -Seconds 1 }
 }
 if (-not $Admin) {
@@ -122,6 +138,23 @@ if (-not $Admin) {
 # Systemdatenbanken: ohne Einrichtungsassistent fehlen sie (so erlebt).
 foreach ($db in @("_users", "_replicator")) {
     try { Invoke-Couch PUT "/$db" $null $Admin | Out-Null } catch { if ($_.Exception.Response.StatusCode.value__ -ne 412) { throw } }
+}
+
+# CouchDB nur auf diesem Rechner: Sie kennt die Proxy-Anmeldung der App, im Netz haette sie nichts zu suchen.
+$bind = ""
+try { $bind = Invoke-Couch GET "/_node/_local/_config/chttpd/bind_address" $null $Admin } catch { }
+if ($bind -notin @("127.0.0.1", "::1", "localhost")) {
+    if ($SelbstInstalliert) {
+        Invoke-Couch PUT "/_node/_local/_config/chttpd/bind_address" "127.0.0.1" $Admin | Out-Null
+        try { Invoke-Couch POST "/_node/_local/_restart" $null $Admin | Out-Null } catch { }
+        Start-Sleep -Seconds 3
+        for ($i = 0; $i -lt 60 -and -not (Test-Url "$CouchUrl/"); $i++) { Start-Sleep -Seconds 1 }
+    } else {
+        Write-Kasten "Hinweis zu CouchDB" @(
+            "Die vorhandene CouchDB ist nicht nur auf diesem Rechner erreichbar (bind_address: $bind).",
+            "Torball-Turniere funktioniert trotzdem. Sicherer ist es, sie auf 127.0.0.1 zu stellen,",
+            "wenn nichts anderes im Netz sie braucht.")
+    }
 }
 
 # ---------- 3. Proxy-Anmeldung ----------

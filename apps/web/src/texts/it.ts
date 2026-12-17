@@ -72,6 +72,10 @@ export const it: Texts = {
     back: "Torna all'accesso",
   },
   link: {
+    titleEmail: "Conferma il nuovo indirizzo e-mail",
+    emailHello: (name: string, email: string) => `Ciao ${name}, d'ora in poi vuoi accedere con ${email}.`,
+    emailConfirm: "Conferma questo indirizzo",
+    emailDone: (email: string) => `Fatto. D'ora in poi accedi con ${email}.`,
     titleInvite: "Accetta l'invito",
     titleReset: "Scegli una nuova password",
     checking: "Verifica del link …",
@@ -84,6 +88,8 @@ export const it: Texts = {
     hint: "Una frase lunga di più parole è sicura e facile da scrivere. I caratteri speciali non servono.",
   },
   account: {
+    emailSent: (email: string) => `Abbiamo inviato un link a ${email}. Il nuovo indirizzo vale solo dopo averlo aperto.`,
+    emailWaiting: (email: string) => `In attesa di conferma: ${email}. Apri il link nella mail inviata a quell'indirizzo.`,
     title: "Il mio account",
     changePassword: "Cambia password",
     current: "Password attuale",
@@ -135,6 +141,9 @@ export const it: Texts = {
   },
   users: {
     title: "Utenti",
+    confirmLabel: "La tua password per confermare",
+    confirmHint:
+      "Serve per gli inviti con diritti estesi e per le modifiche ad altri account. Resta solo in questa pagina e non viene salvata da nessuna parte.",
     withTotp: "con accesso a due fattori",
     totpOff: (name) => `Disattiva l'accesso a due fattori di ${name}`,
     totpConfirm: (name) => `Disattivare l'accesso a due fattori di ${name}? Dopo basterà la password. Fallo solo se hai la certezza che ${name} lo abbia chiesto di persona.`,
@@ -716,7 +725,7 @@ export const it: Texts = {
     securities: { starttls: "STARTTLS (abituale, porta 587)", tls: "TLS (porta 465)", none: "Nessuna (solo nella propria rete)" },
     portHint: "Vuoto significa: la porta abituale della crittografia scelta.",
     mailPassword: "Password",
-    passwordSet: "È salvata una password. Non viene mai mostrata. Un nuovo inserimento la sostituisce.",
+    passwordSet: "È salvata una password. Non viene mai mostrata. Un nuovo inserimento la sostituisce. Se cambiano server, porta, cifratura o utente, viene eliminata e va inserita di nuovo.",
     passwordMissing: "Non è ancora salvata nessuna password.",
     test: "Inviare un'e-mail di prova",
     testHint: (to: string) => `L'e-mail di prova va al tuo indirizzo, quello con cui hai effettuato l'accesso: ${to}. Funziona anche quando l'invio è disattivato.`,
@@ -927,13 +936,15 @@ export const it: Texts = {
   about: { intro: "È la prima volta che sei qui? L'app aiuta a preparare e gestire tornei di torball.", link: "L'app in breve", footer: "Informazioni sull'app" },
   update: { text: "È disponibile una nuova versione dell'app. Ricarica la pagina appena hai finito di scrivere.", reload: "Ricarica", later: "Più tardi" },
   sync: {
+    full: "Il torneo è pieno: il server non accetta più nuove voci. Leggere ed eliminare funziona ancora. Contatta un amministratore.",
     synced: "Tutto è sul server.",
     pending: (n) => (n === 1 ? "1 modifica non è ancora sul server." : `${n} modifiche non sono ancora sul server.`),
     signedOut: "Non hai più l'accesso. I tuoi inserimenti restano su questo dispositivo e verranno trasmessi appena accedi di nuovo.",
     signIn: "Accedi di nuovo",
     offline: "Nessuna connessione al server. Gli inserimenti vengono salvati su questo dispositivo.",
     rejected: (n) => (n === 1 ? "1 modifica è stata rifiutata dal server." : `${n} modifiche sono state rifiutate dal server.`),
-    rejectedHint: "Succede quando i tuoi diritti sono cambiati. La direzione del torneo può aiutarti.",
+    rejectedHint:
+      "Succede quando i tuoi diritti sono cambiati o quando qualcun altro ha modificato la stessa voce nel frattempo. La direzione del torneo può aiutarti.",
   },
   protocol: {
     title: (a, b) => `Referto: ${a} contro ${b}`,
@@ -1173,6 +1184,11 @@ export const it: Texts = {
       "The code is wrong or was used already": "Il codice è sbagliato o già usato. Aspetta il prossimo.",
       "Too many wrong attempts, please wait a few minutes": "Troppi tentativi sbagliati. Aspetta alcuni minuti.",
       "The current password is wrong": "La password attuale è sbagliata.",
+      "Your account has as many tournaments as it may have. Empty the trash or ask an admin": "Il tuo account ha già tutti i tornei che può avere. Svuota il cestino o chiedi a un amministratore.",
+      "Your account has as many hall servers as it may have. Remove one you no longer use": "Il tuo account ha già tutti i server di palestra che può avere. Rimuovine uno che non ti serve più.",
+      "The server is busy, please try again in a moment": "Il server è molto occupato in questo momento. Riprova tra un attimo.",
+      "Request from another page refused": "Questa richiesta non proveniva da questa pagina ed è stata rifiutata. Ricarica la pagina e riprova.",
+      "Please confirm with your password": "Inserisci sopra la tua password per confermare.",
       "An account with this e-mail address exists already": "Esiste già un account con questo indirizzo e-mail.",
       "Name and a valid e-mail address are required": "Inserisci un nome e un indirizzo e-mail valido.",
       "The setting is not valid": "Questo dato non è valido e non è stato salvato.",

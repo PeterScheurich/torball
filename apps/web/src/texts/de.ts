@@ -71,6 +71,10 @@ export const de = {
     back: "Zurück zur Anmeldung",
   },
   link: {
+    titleEmail: "Neue E-Mail-Adresse bestätigen",
+    emailHello: (name: string, email: string) => `Hallo ${name}, du möchtest dich künftig mit ${email} anmelden.`,
+    emailConfirm: "Diese Adresse bestätigen",
+    emailDone: (email: string) => `Erledigt. Du meldest dich ab jetzt mit ${email} an.`,
     titleInvite: "Einladung annehmen",
     titleReset: "Neues Passwort festlegen",
     checking: "Der Link wird geprüft …",
@@ -83,6 +87,8 @@ export const de = {
     hint: "Ein langer Satz aus mehreren Wörtern ist sicher und leicht zu tippen. Sonderzeichen sind nicht nötig.",
   },
   account: {
+    emailSent: (email: string) => `Wir haben einen Link an ${email} geschickt. Erst wenn du ihn öffnest, gilt die neue Adresse.`,
+    emailWaiting: (email: string) => `Wartet auf Bestätigung: ${email}. Öffne den Link in der Mail an diese Adresse.`,
     title: "Mein Konto",
     changePassword: "Passwort ändern",
     current: "Aktuelles Passwort",
@@ -134,6 +140,9 @@ export const de = {
   },
   users: {
     title: "Benutzer",
+    confirmLabel: "Dein Passwort zur Bestätigung",
+    confirmHint:
+      "Nötig für Einladungen mit erweiterten Rechten und für Änderungen an anderen Konten. Es bleibt nur auf dieser Seite und wird nirgends gespeichert.",
     withTotp: "mit Zwei-Faktor-Anmeldung",
     totpOff: (name: string) => `Zwei-Faktor-Anmeldung von ${name} ausschalten`,
     totpConfirm: (name: string) => `Zwei-Faktor-Anmeldung von ${name} ausschalten? Danach genügt das Passwort. Bitte nur, wenn du sicher bist, dass ${name} selbst darum gebeten hat.`,
@@ -724,7 +733,7 @@ export const de = {
     securities: { starttls: "STARTTLS (üblich, Port 587)", tls: "TLS (Port 465)", none: "Keine (nur im eigenen Netz)" },
     portHint: "Leer heißt: der übliche Port der gewählten Verschlüsselung.",
     mailPassword: "Passwort",
-    passwordSet: "Ein Passwort ist gespeichert. Es wird nie angezeigt. Ein neuer Eintrag ersetzt es.",
+    passwordSet: "Ein Passwort ist gespeichert. Es wird nie angezeigt. Ein neuer Eintrag ersetzt es. Ändert sich Server, Anschluss, Verschlüsselung oder Benutzer, wird es gelöscht und muss neu eingegeben werden.",
     passwordMissing: "Es ist noch kein Passwort gespeichert.",
     test: "Testmail schicken",
     testHint: (to: string) => `Die Testmail geht an deine eigene E-Mail-Adresse, mit der du angemeldet bist: ${to}. Sie funktioniert auch, solange der Versand ausgeschaltet ist.`,
@@ -936,6 +945,7 @@ export const de = {
   about: { intro: "Neu hier? Torball-Turniere hilft beim Planen und Durchführen von Turnieren.", link: "Die App kurz vorgestellt", footer: "Über die App" },
   update: { text: "Es gibt eine neue Fassung der App. Lade neu, sobald du mit deiner Eingabe fertig bist.", reload: "Neu laden", later: "Später" },
   sync: {
+    full: "Das Turnier ist voll: Der Server nimmt keine neuen Einträge mehr an. Lesen und Löschen gehen weiter. Bitte melde dich bei einem Administrator.",
     synced: "Alles auf dem Server.",
     pending: (n: number) => (n === 1 ? "1 Änderung noch nicht auf dem Server." : `${n} Änderungen noch nicht auf dem Server.`),
     signedOut: "Du bist nicht mehr angemeldet. Deine Eingaben bleiben auf diesem Gerät und werden übertragen, sobald du dich wieder angemeldet hast.",
@@ -943,7 +953,8 @@ export const de = {
     offline: "Keine Verbindung zum Server. Eingaben werden auf diesem Gerät gespeichert.",
     rejected: (n: number) =>
       n === 1 ? "1 Änderung wurde vom Server abgelehnt." : `${n} Änderungen wurden vom Server abgelehnt.`,
-    rejectedHint: "Das passiert, wenn sich deine Rechte geändert haben. Die Turnierleitung kann helfen.",
+    rejectedHint:
+      "Das passiert, wenn sich deine Rechte geändert haben oder jemand anderes denselben Eintrag inzwischen geändert hat. Die Turnierleitung kann helfen.",
   },
   protocol: {
     title: (a: string, b: string) => `Protokoll: ${a} gegen ${b}`,
@@ -1185,6 +1196,11 @@ export const de = {
       "The code is wrong or was used already": "Der Code ist falsch oder schon benutzt. Bitte warte auf den nächsten.",
       "Too many wrong attempts, please wait a few minutes": "Zu viele falsche Eingaben. Bitte warte einige Minuten.",
       "The current password is wrong": "Das aktuelle Passwort ist falsch.",
+      "Your account has as many tournaments as it may have. Empty the trash or ask an admin": "Dein Konto hat schon so viele Turniere, wie es haben darf. Leere den Papierkorb oder frag einen Administrator.",
+      "Your account has as many hall servers as it may have. Remove one you no longer use": "Dein Konto hat schon so viele Hallen-Server, wie es haben darf. Entferne einen, den du nicht mehr brauchst.",
+      "The server is busy, please try again in a moment": "Der Server ist gerade sehr beschäftigt. Bitte versuche es in einem Moment noch einmal.",
+      "Request from another page refused": "Diese Anfrage kam nicht von dieser Seite und wurde abgelehnt. Lade die Seite neu und versuche es noch einmal.",
+      "Please confirm with your password": "Bitte gib oben dein Passwort zur Bestätigung ein.",
       "An account with this e-mail address exists already": "Für diese E-Mail-Adresse gibt es schon ein Konto.",
       "Name and a valid e-mail address are required": "Bitte Name und eine gültige E-Mail-Adresse eintragen.",
       "The setting is not valid": "Dieser Eintrag ist nicht gültig und wurde nicht gespeichert.",

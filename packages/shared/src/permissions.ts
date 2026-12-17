@@ -74,6 +74,9 @@ export const couchRole = (tournamentId: string, role: Role) => `t_${tournamentId
  * embedded. Order matters:
  *  1. Structure and ownership apply to EVERY writer, including a linked local installation (an
  *     early prototype skipped these for the installation and let it inject foreign documents).
+ *     The id must match the type ("tournament", otherwise "<type>:..."): the server and the public
+ *     page find settings by id, and a recorder's "result" must not take the place of a setting.
+ *     No attachments: one would be served under the app's own address.
  *  2. Checkout lock: only the installation holding the tournament writes; it checks its own users'
  *     roles itself, with this same function.
  *  3. Roles from the table.
@@ -88,6 +91,9 @@ export function validateFunctionSource(): string {
   if (!t) throw { forbidden: "database has no tournament configuration" };
   var type = newDoc._deleted ? oldDoc && oldDoc.docType : newDoc.docType;
   if (TYPES.indexOf(type) === -1) throw { forbidden: "document type does not belong in a tournament database" };
+  var id = String(newDoc._id);
+  if (type === "tournament" ? id !== "tournament" : id.indexOf(type + ":") !== 0) throw { forbidden: "document id does not match its type" };
+  if (newDoc._attachments) throw { forbidden: "attachments are not allowed" };
   if (!newDoc._deleted && newDoc.tournamentId !== t.tournamentId) throw { forbidden: "document belongs to another tournament" };
   if (oldDoc && !newDoc._deleted && oldDoc.docType !== newDoc.docType) throw { forbidden: "document type must not change" };
   if (type === "event" && oldDoc) throw { forbidden: "events are immutable" };

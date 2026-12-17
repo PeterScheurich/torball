@@ -70,8 +70,9 @@ function pick<T extends object, K extends keyof T>(from: T, keys: readonly K[]):
 /** The public view of a tournament from all its documents, or null if nothing is released. */
 export function publicView(docs: readonly { _id: string; docType?: string }[]): PublicView | null {
   const of = <T>(type: string) => docs.filter((d) => d.docType === type) as unknown as T[];
-  const setting = <T>(id: string) => (docs.find((d) => d._id === id) as SettingDoc<T> | undefined)?.value;
-  const tournament = docs.find((d) => d._id === ids.tournament) as TournamentDoc | undefined;
+  // Id AND type: a document only counts as what it was stored as (security review 2026-12-17).
+  const setting = <T>(id: string) => (docs.find((d) => d._id === id && d.docType === "setting") as SettingDoc<T> | undefined)?.value;
+  const tournament = docs.find((d) => d._id === ids.tournament && d.docType === "tournament") as TournamentDoc | undefined;
   const released = setting<PublicSettings>(ids.public) ?? {};
   const protocol = moduleOn(setting<ModuleSettings>(ids.modules), "protocol");
   const competition = setting<Competition>(ids.competition);

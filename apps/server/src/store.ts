@@ -21,6 +21,16 @@ export interface UserDoc {
   /** Failed sign-ins in a row; a cooldown starts at five (no permanent lockout: that would be a DoS). */
   failedLogins?: number;
   cooldownUntil?: string;
+  /** A new sign-in address waiting for its owner to confirm it with the mailed link. */
+  pendingEmail?: string;
+  /**
+   * Devices that signed in successfully before (hash of their tt_device cookie). The cooldown that
+   * strangers cause does not apply to them; their own wrong tries count here, and after five the
+   * device is forgotten. Without this, one wrong try every 30 minutes kept an account locked for good.
+   */
+  devices?: { hash: string; seen: string; failed?: number }[];
+  /** Wrong passwords when a signed-in person confirms an action; at five every session ends. */
+  wrongConfirms?: number;
   /** Two-factor sign-in. `lastStep`: time step of the last accepted code, a code works only once. */
   totp?: { secret: string; lastStep: number };
   /** Set up but not yet confirmed with a first code. */
@@ -46,7 +56,7 @@ export interface TokenDoc {
   _id: string;
   _rev?: string;
   docType: "token";
-  kind: "invite" | "reset";
+  kind: "invite" | "reset" | "email";
   userId: string;
   expiresAt: string;
 }

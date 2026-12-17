@@ -7,13 +7,17 @@
 //   could read it could take over the account.
 // - Accepting a link or changing the password ends the account's other sessions.
 // - The cooldown counts on the account, not per IP: a whole venue shares one IP behind NAT.
-import type { FastifyInstance, FastifyRequest } from "fastify";
+// - Rights for other people (role, lock, reset, two-factor off, invitations above "user") need the
+//   acting person's password: a session alone must not be enough to hand out rights.
+import { randomBytes } from "node:crypto";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { cleanLook } from "@tt/shared";
 import type { Config } from "./config.ts";
 import { HttpError } from "./errors.ts";
 import {
   burnTime,
   checkPassword,
+  cookieName,
   cooldownMinutes,
   currentSessionId,
   hashPassword,
@@ -24,15 +28,19 @@ import {
 } from "./auth.ts";
 import { CHANGES, createMailer } from "./mail.ts";
 import { readSettings } from "./settings.ts";
-import { INVITE_DAYS, RESET_MINUTES, newToken, tokenLink } from "./tokens.ts";
+import { EMAIL_HOURS, INVITE_DAYS, RESET_MINUTES, newToken, tokenLink } from "./tokens.ts";
 import { checkTotp, newTotpSecret, totpUri } from "./totp.ts";
 import { sha256, type GlobalRole, type Store, type TokenDoc, type UserDoc } from "./store.ts";
 
 /**
  * Deliberately loose: a whole venue shares one address behind NAT, and a strict limit would lock it
- * out. Guessing passwords is slowed down on the account itself (cooldown).
+ * out - sixty sign-ins a minute are plenty there. Guessing passwords is slowed down on the account itself
+ * (cooldown), and the computing time of all checks together is capped in auth.ts (gate.ts).
  */
-const LOGIN_LIMIT = { rateLimit: { max: 300, timeWindow: "1 minute" } };
+const LOGIN_LIMIT = { rateLimit: { max: 60, timeWindow: "1 minute" } };
+const DEVICE_TRIES = 5;
+const KEEP_DEVICES = 10;
+const CONFIRM_TRIES = 5;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 interface Ctx {
@@ -56,23 +64,75 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
   const coolingDown = (u: UserDoc | null) => !!u?.cooldownUntil && Date.parse(u.cooldownUntil) > Date.now();
 
   /** Accepts a code and marks it as used in one step, so the same code never works twice. */
-  async function useCode(user: UserDoc, code: string) {
+  async function useCode(user: UserDoc, code: string, device?: string) {
     let ok = false;
     await store.updateUser(user._id, (u) => {
       const step = u.totp ? checkTotp(u.totp.secret, code, u.totp.lastStep) : null;
       ok = step !== null;
       return ok ? { ...u, totp: { secret: u.totp!.secret, lastStep: step! } } : null;
     });
-    if (!ok) await countFailure(user._id);
+    if (!ok) await (device ? deviceFailure(user._id, device) : countFailure(user._id));
     return ok;
   }
 
+  /** The hash of this device's cookie, if the account knows it. */
+  function knownDevice(req: FastifyRequest, user: UserDoc | null) {
+    const token = req.cookies[cookieName("tt_device", false)];
+    if (!user || !token) return undefined;
+    const hash = sha256(token);
+    return user.devices?.some((d) => d.hash === hash) ? hash : undefined;
+  }
+
+  /** A wrong try on a known device counts there; after DEVICE_TRIES it is a stranger's device again. */
+  const deviceFailure = (id: string, hash: string) =>
+    store.updateUser(id, (u) => ({
+      ...u,
+      devices: (u.devices ?? []).flatMap((d) => (d.hash !== hash ? [d] : (d.failed ?? 0) + 1 >= DEVICE_TRIES ? [] : [{ ...d, failed: (d.failed ?? 0) + 1 }])),
+    }));
+
+  /** After a successful sign-in: this device is known from now on (the newest KEEP_DEVICES). */
+  async function rememberDevice(reply: FastifyReply, user: UserDoc, known: string | undefined) {
+    const token = known ? undefined : randomBytes(32).toString("base64url");
+    const hash = known ?? sha256(token!);
+    const seen = new Date().toISOString();
+    await store.updateUser(user._id, (u) => ({
+      ...u,
+      devices: [{ hash, seen }, ...(u.devices ?? []).filter((d) => d.hash !== hash)].slice(0, KEEP_DEVICES),
+    }));
+    // Only sent when signing in, never readable by a script, kept a year.
+    if (token) reply.setCookie(cookieName("tt_device", false), token, { path: "/api/login", httpOnly: true, sameSite: "strict", secure: cfg.cookieSecure, maxAge: 365 * 24 * 60 * 60 });
+  }
+
   /** Sensitive changes to the own account ask for the password again. Wrong ones count like at sign-in. */
+  /**
+   * A signed-in person confirms an action with the password. The cooldown of the account does not apply:
+   * strangers cause it, and it must not stop the person in a session of their own. Wrong tries count here
+   * instead, atomically; at five every session of the account ends (whoever guesses has to sign in again).
+   */
   async function confirmPassword(me: UserDoc, password: unknown) {
-    if (coolingDown(me)) throw new HttpError(429, "Too many wrong attempts, please wait a few minutes");
-    if (await checkPassword(me, String(password ?? ""))) return;
-    await countFailure(me._id);
+    if (await checkPassword(me, String(password ?? ""))) {
+      if (me.wrongConfirms) await store.updateUser(me._id, ({ wrongConfirms: _w, ...rest }) => rest);
+      return;
+    }
+    let wrong = 0;
+    await store.updateUser(me._id, (u) => {
+      wrong = (u.wrongConfirms ?? 0) + 1;
+      if (wrong < CONFIRM_TRIES) return { ...u, wrongConfirms: wrong };
+      const { wrongConfirms: _w, ...rest } = u;
+      return rest;
+    });
+    if (wrong >= CONFIRM_TRIES) await store.endSessionsOf(me._id);
     throw new HttpError(403, "The current password is wrong");
+  }
+
+  /**
+   * Rights for OTHER people - role, lock, reset, two-factor off, invitations above "user" - need the
+   * admin's (or manager's) own password: code that runs in their session must not hand out rights
+   * (security review 2026-12-17). A missing password is a forgotten field, not a guess, and does not count.
+   */
+  async function confirmedForOthers(me: UserDoc, password: unknown) {
+    if (typeof password !== "string" || password === "") throw new HttpError(403, "Please confirm with your password");
+    await confirmPassword(me, password);
   }
 
   async function validToken(token: unknown) {
@@ -101,20 +161,22 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
   app.post("/api/login", { config: LOGIN_LIMIT }, async (req, reply) => {
     const b = (req.body ?? {}) as { email?: string; password?: string; code?: string; keep?: unknown };
     const user = await store.userByEmail(String(b.email ?? ""));
+    const known = knownDevice(req, user);
     // During the cooldown the password is not checked at all, the answer stays the same and takes
-    // the same time - nothing tells whether the address exists.
-    if (coolingDown(user)) {
+    // the same time - nothing tells whether the address exists. A device that signed in before is
+    // not held up by what strangers caused.
+    if (!known && coolingDown(user)) {
       await burnTime();
       throw new HttpError(401, "E-mail or password is wrong");
     }
     if (!(await checkPassword(user, String(b.password ?? "")))) {
-      if (user) await countFailure(user._id);
+      if (user) await (known ? deviceFailure(user._id, known) : countFailure(user._id));
       throw new HttpError(401, "E-mail or password is wrong");
     }
     if (user!.totp) {
       // Not a failure and not a success either: the counter stays as it is.
       if (!b.code) return { needsCode: true };
-      if (!(await useCode(user!, String(b.code)))) throw new HttpError(401, "The code is wrong or was used already");
+      if (!(await useCode(user!, String(b.code), known))) throw new HttpError(401, "The code is wrong or was used already");
     }
     const fresh = await store.updateUser(user!._id, (u) => {
       if (!u.failedLogins && !u.cooldownUntil) return null;
@@ -122,6 +184,7 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
       return rest;
     });
     await startSession(store, reply, { userId: user!._id }, cfg.cookieSecure, !!b.keep);
+    await rememberDevice(reply, user!, known);
     return ownUser(fresh ?? user!);
   });
 
@@ -135,7 +198,7 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
 
   app.post("/api/users", { config: sensitive }, async (req, reply) => {
     const me = await requireStaff(req);
-    const b = (req.body ?? {}) as { email?: string; name?: string; globalRole?: string };
+    const b = (req.body ?? {}) as { email?: string; name?: string; globalRole?: string; password?: unknown };
     const email = String(b.email ?? "").trim().toLowerCase();
     const name = String(b.name ?? "").trim();
     if (!name || !EMAIL.test(email)) throw new HttpError(400, "Name and a valid e-mail address are required");
@@ -143,6 +206,7 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
     if (!["user", "manager", "admin"].includes(role)) throw new HttpError(400, "Unknown role");
     // A manager may invite users and managers, never an admin.
     if (role === "admin" && me.globalRole !== "admin") throw new HttpError(403, "Only an admin can invite an admin");
+    if (role !== "user") await confirmedForOthers(me, b.password);
     if (await store.userByEmail(email)) throw new HttpError(409, "An account with this e-mail address exists already");
     const user = await store.put<UserDoc>({
       _id: `user:${crypto.randomUUID()}`,
@@ -178,9 +242,10 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
     const me = await requireUser(req);
     if (me.globalRole !== "admin") throw new HttpError(403, "Only an admin");
     const id = (req.params as { id: string }).id;
-    const b = (req.body ?? {}) as { globalRole?: string; locked?: boolean };
+    const b = (req.body ?? {}) as { globalRole?: string; locked?: boolean; password?: unknown };
     if (id === me._id) throw new HttpError(409, "Your own role and lock are changed by another admin");
     if (b.globalRole !== undefined && !["user", "manager", "admin"].includes(b.globalRole)) throw new HttpError(400, "Unknown role");
+    await confirmedForOthers(me, b.password);
     let newRole = false;
     const updated = await store.updateUser(id, (u) => {
       newRole = u.docType === "user" && !!b.globalRole && b.globalRole !== u.globalRole;
@@ -204,6 +269,7 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
     if (me.globalRole !== "admin") throw new HttpError(403, "Only an admin");
     const id = (req.params as { id: string }).id;
     if (id === me._id) throw new HttpError(409, "Switch off your own two-factor sign-in under your account");
+    await confirmedForOthers(me, (req.body as { password?: unknown } | undefined)?.password);
     const updated = await store.updateUser(id, (u) => {
       if (u.docType !== "user") return null;
       const { totp: _t, totpPending: _p, ...rest } = u;
@@ -219,6 +285,7 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
   app.post("/api/users/:id/reset", { config: sensitive }, async (req) => {
     const me = await requireUser(req);
     if (me.globalRole !== "admin") throw new HttpError(403, "Only an admin");
+    await confirmedForOthers(me, (req.body as { password?: unknown } | undefined)?.password);
     const user = await store.get<UserDoc>((req.params as { id: string }).id);
     if (!user || user.docType !== "user" || !user.passwordHash) throw new HttpError(404, "Not found");
     const url = await link(req, await newToken(store, "reset", user._id));
@@ -235,14 +302,19 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
     const b = (req.body ?? {}) as { email?: string };
     const user = await store.userByEmail(String(b.email ?? ""));
     const mailOn = !!(await readSettings(store, cfg)).mailOn;
-    // Same answer either way - the form must not tell whether an address is registered.
+    // Same answer either way - the form must not tell whether an address is registered. That holds for
+    // the time as well: the link and the mail are made after the answer, a slow mail server would
+    // otherwise show which addresses have an account (security review 2026-12-17).
     if (user?.passwordHash && !user.locked && mailOn) {
-      const url = await link(req, await newToken(store, "reset", user._id));
-      await send(
-        user.email,
-        "Passwort zurücksetzen",
-        `Hallo ${user.name},\n\nüber diesen Link legst du ein neues Passwort fest (gültig ${RESET_MINUTES} Minuten):\n\n${url}\n\nWarst du das nicht? Dann kannst du diese Mail ignorieren.\n`,
-      );
+      const origin = await link(req, "");
+      void (async () => {
+        const url = origin + (await newToken(store, "reset", user._id));
+        await send(
+          user.email,
+          "Passwort zurücksetzen",
+          `Hallo ${user.name},\n\nüber diesen Link legst du ein neues Passwort fest (gültig ${RESET_MINUTES} Minuten):\n\n${url}\n\nWarst du das nicht? Dann kannst du diese Mail ignorieren.\n`,
+        );
+      })().catch((err) => req.log.error({ err }, "reset link could not be made"));
     }
     return { ok: true, mailAvailable: mailOn };
   });
@@ -251,14 +323,16 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
 
   app.post("/api/token/check", { config: sensitive }, async (req) => {
     const found = await validToken((req.body as { token?: unknown } | undefined)?.token);
-    if (!found) throw new HttpError(404, "The link is invalid or has expired");
-    return { kind: found.doc.kind, name: found.user.name, email: found.user.email };
+    if (!found || (found.doc.kind === "email" && !found.user.pendingEmail)) throw new HttpError(404, "The link is invalid or has expired");
+    const email = found.doc.kind === "email" ? found.user.pendingEmail! : found.user.email;
+    return { kind: found.doc.kind, name: found.user.name, email };
   });
 
   app.post("/api/token/use", { config: sensitive }, async (req, reply) => {
     const b = (req.body ?? {}) as { token?: unknown; password?: string };
     const found = await validToken(b.token);
-    if (!found) throw new HttpError(404, "The link is invalid or has expired");
+    // A link for a new e-mail address never sets a password.
+    if (!found || found.doc.kind === "email") throw new HttpError(404, "The link is invalid or has expired");
     const password = String(b.password ?? "");
     const problem = passwordProblem(password, found.user);
     if (problem) throw new HttpError(400, problem);
@@ -266,7 +340,8 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
     await store.remove(found.doc._id, found.doc._rev!);
     const hash = await hashPassword(password);
     const user = await store.updateUser(found.user._id, (u) => {
-      const { failedLogins: _f, cooldownUntil: _c, ...rest } = u;
+      // A new password through a link: possibly somebody else got in, so no device is known any more.
+      const { failedLogins: _f, cooldownUntil: _c, devices: _d, wrongConfirms: _w, ...rest } = u;
       return { ...rest, passwordHash: hash };
     });
     await store.endSessionsOf(found.user._id);
@@ -290,14 +365,40 @@ export function registerAccounts(app: FastifyInstance, { cfg, store, requireUser
       await confirmPassword(me, b.password);
       if (await store.userByEmail(email)) throw new HttpError(409, "An account with this e-mail address exists already");
     }
-    const user = await store.updateUser(me._id, (u) => ({ ...u, name, email }));
-    if (email !== me.email) {
-      await notify(me._id, "email", true);
-      // The old address hears of it too: if it was somebody else, only that mail reaches the owner.
-      const [subject, text] = CHANGES.email;
-      await send(me.email, subject, `Hallo ${name},\n\n${text}\n\nWarst du das nicht? Dann melde dich bitte gleich bei einem Administrator.\n`);
-    }
+    // With mail the new address counts only once a link sent there is opened (security review
+    // 2026-12-17): a typo would otherwise cut the person off from every later mail, a new password
+    // included. Without mail there is no way to check it, so it counts at once as before.
+    const confirm = email !== me.email && !!(await readSettings(store, cfg)).mailOn;
+    const user = await store.updateUser(me._id, (u) => (confirm ? { ...u, name, pendingEmail: email } : { ...u, name, email }));
+    if (confirm) {
+      const url = await link(req, await newToken(store, "email", me._id));
+      await send(
+        email,
+        "Neue E-Mail-Adresse bestätigen",
+        `Hallo ${name},\n\nbitte bestätige, dass du dich ab jetzt mit dieser Adresse anmelden möchtest (gültig ${EMAIL_HOURS} Stunden):\n\n${url}\n\nWarst du das nicht? Dann kannst du diese Mail ignorieren, es ändert sich nichts.\n`,
+      );
+    } else if (email !== me.email) await emailChanged(me._id, me.email, name);
     return ownUser(user!);
+  });
+
+  /** Tells the person - in the app and at the address used until now - that the address changed. */
+  async function emailChanged(userId: string, oldEmail: string, name: string) {
+    await notify(userId, "email", true);
+    // The old address hears of it too: if it was somebody else, only that mail reaches the owner.
+    const [subject, text] = CHANGES.email;
+    await send(oldEmail, subject, `Hallo ${name},\n\n${text}\n\nWarst du das nicht? Dann melde dich bitte gleich bei einem Administrator.\n`);
+  }
+
+  /** The link sent to a new address: from now on that one signs in. */
+  app.post("/api/token/email", { config: sensitive }, async (req) => {
+    const found = await validToken((req.body as { token?: unknown } | undefined)?.token);
+    const next = found?.user.pendingEmail;
+    if (!found || found.doc.kind !== "email" || !next) throw new HttpError(404, "The link is invalid or has expired");
+    await store.remove(found.doc._id, found.doc._rev!);
+    if (await store.userByEmail(next)) throw new HttpError(409, "An account with this e-mail address exists already");
+    await store.updateUser(found.user._id, ({ pendingEmail: _p, ...u }) => ({ ...u, email: next }));
+    await emailChanged(found.user._id, found.user.email, found.user.name);
+    return { ok: true, email: next };
   });
 
   app.post("/api/me/password", { config: sensitive }, async (req) => {

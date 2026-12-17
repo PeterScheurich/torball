@@ -63,7 +63,7 @@ test("invitation, reset, cooldown, visibility", { skip: !enabled }, async () => 
   assert.equal((await admin("POST", "/api/setup", { name: "Admin Eins", email: "admin@example.org", password: PW })).status, 200);
 
   // Admin invites a manager; the link comes back because no mail is set up.
-  const inv = await admin("POST", "/api/users", { name: "Mia Manager", email: "mia@example.org", globalRole: "manager" });
+  const inv = await admin("POST", "/api/users", { name: "Mia Manager", email: "mia@example.org", globalRole: "manager", password: PW });
   assert.equal(inv.status, 201);
   assert.equal(inv.json.mailed, false);
   const miaToken = tokenOf(inv.json.link);
@@ -99,7 +99,7 @@ test("invitation, reset, cooldown, visibility", { skip: !enabled }, async () => 
   assert.equal((await guess("POST", "/api/login", { email: "mia@example.org", password: PW })).status, 401);
 
   // An admin's reset lifts the cooldown, ends Mia's sessions and signs her in with the new password.
-  const reset = await admin("POST", `/api/users/${miaId}/reset`);
+  const reset = await admin("POST", `/api/users/${miaId}/reset`, { password: PW });
   assert.equal(reset.status, 200);
   const NEW = "another-long-test-passphrase";
   assert.equal((await guess("POST", "/api/token/use", { token: tokenOf(reset.json.link), password: NEW })).status, 200);
@@ -120,10 +120,39 @@ test("invitation, reset, cooldown, visibility", { skip: !enabled }, async () => 
   assert.deepEqual(a1.json, a2.json);
 
   // Locking ends the sessions at once; an admin cannot lock himself.
-  assert.equal((await admin("PUT", `/api/users/${miaId}`, { locked: true })).status, 200);
+  assert.equal((await admin("PUT", `/api/users/${miaId}`, { locked: true, password: PW })).status, 200);
   assert.equal((await mia2("GET", "/api/me")).status, 401);
   const adminId = (await admin("GET", "/api/me")).json.id;
-  assert.equal((await admin("PUT", `/api/users/${adminId}`, { locked: true })).status, 409);
+  assert.equal((await admin("PUT", `/api/users/${adminId}`, { locked: true, password: PW })).status, 409);
+});
+
+// Security review 2026-12-17: code running in an admin's session must not hand out rights with it.
+// Changes to other accounts, and invitations with more than user rights, need the admin's password.
+test("rights for others only with the password", { skip: !enabled }, async () => {
+  const admin = client();
+  assert.equal((await admin("POST", "/api/login", { email: "admin@example.org", password: PW })).status, 200);
+  const inv = await admin("POST", "/api/users", { name: "Pia Probe", email: "pia@example.org" });
+  assert.equal(inv.status, 201, "a plain user needs no password");
+  const id = inv.json.user.id;
+  assert.equal((await client()("POST", "/api/token/use", { token: tokenOf(inv.json.link), password: PW })).status, 200);
+  const actions: [string, string, object][] = [
+    ["PUT", `/api/users/${id}`, { globalRole: "admin" }],
+    ["PUT", `/api/users/${id}`, { locked: true }],
+    ["POST", `/api/users/${id}/reset`, {}],
+    ["DELETE", `/api/users/${id}/totp`, {}],
+    ["POST", "/api/users", { name: "Max", email: "max@example.org", globalRole: "admin" }],
+    ["POST", "/api/users", { name: "Max", email: "max@example.org", globalRole: "manager" }],
+  ];
+  for (const [method, path, body] of actions) {
+    const r = await admin(method, path, body);
+    assert.deepEqual([r.status, r.json.error], [403, "Please confirm with your password"], `${method} ${path}`);
+  }
+  assert.equal((await admin("PUT", `/api/users/${id}`, { globalRole: "admin", password: "wrong-wrong-wrong" })).json.error, "The current password is wrong");
+  const listed = async () => (await admin("GET", "/api/users")).json.find((u: { id: string }) => u.id === id);
+  assert.deepEqual([(await listed()).globalRole, (await listed()).locked], ["user", false], "nothing changed");
+  assert.equal((await admin("PUT", `/api/users/${id}`, { globalRole: "manager", password: PW })).status, 200);
+  assert.equal((await listed()).globalRole, "manager");
+  assert.equal((await admin("POST", "/api/login", { email: "admin@example.org", password: PW })).status, 200, "the admin is not locked out");
 });
 
 test("two-factor sign-in, and notices about changes to the account", { skip: !enabled }, async () => {
@@ -154,7 +183,7 @@ test("two-factor sign-in, and notices about changes to the account", { skip: !en
   assert.deepEqual(both.map((r) => r.status).sort(), [200, 401], "the same code twice at once");
 
   // A reset link does not get around it, and no answer carries the secret or somebody's notices.
-  const reset = await admin("POST", `/api/users/${id}/reset`);
+  const reset = await admin("POST", `/api/users/${id}/reset`, { password: PW });
   const other = client();
   assert.deepEqual((await other("POST", "/api/token/use", { token: tokenOf(reset.json.link), password: PW })).json, { needsLogin: true });
   assert.equal((await other("GET", "/api/me")).status, 401);
@@ -166,10 +195,10 @@ test("two-factor sign-in, and notices about changes to the account", { skip: !en
   assert.equal((await login()).status, 401);
 
   // Only an admin switches it off for somebody else.
-  assert.equal((await admin("DELETE", `/api/users/${(await admin("GET", "/api/me")).json.id}/totp`)).status, 409);
-  assert.equal((await admin("DELETE", `/api/users/${id}/totp`)).json.totp, false);
-  assert.equal((await admin("PUT", `/api/users/${id}`, { globalRole: "manager" })).status, 200);
-  const again = await admin("POST", `/api/users/${id}/reset`);
+  assert.equal((await admin("DELETE", `/api/users/${(await admin("GET", "/api/me")).json.id}/totp`, { password: PW })).status, 409);
+  assert.equal((await admin("DELETE", `/api/users/${id}/totp`, { password: PW })).json.totp, false);
+  assert.equal((await admin("PUT", `/api/users/${id}`, { globalRole: "manager", password: PW })).status, 200);
+  const again = await admin("POST", `/api/users/${id}/reset`, { password: PW });
   const me = (await tom("POST", "/api/token/use", { token: tokenOf(again.json.link), password: PW })).json;
   assert.deepEqual(me.notices.map((n: { kind: string; own: boolean }) => `${n.kind}${n.own ? "*" : ""}`), ["password", "reset", "role", "totpOff", "password", "reset", "totpOn*"]);
   await tom("POST", "/api/me/notices/seen", {});
@@ -211,9 +240,60 @@ test("own name and address, staying signed in, common passwords, headers", { ski
   assert.ok((await kim("GET", "/api/me")).json.notices.some((n: { kind: string }) => n.kind === "email"));
 
   const login = (body: object) => fetch(`${base}/api/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const session = (r: Response) => r.headers.getSetCookie().find((c) => c.startsWith("tt_session=")) ?? "";
   const short = await login({ email: "new@example.org", password: PW });
   assert.equal(short.status, 200);
-  assert.doesNotMatch(short.headers.get("set-cookie") ?? "", /max-age/i);
+  assert.doesNotMatch(session(short), /max-age/i);
   assert.equal(short.headers.get("x-frame-options"), "DENY");
-  assert.match((await login({ email: "new@example.org", password: PW, keep: "on" })).headers.get("set-cookie") ?? "", /max-age/i);
+  assert.match(session(await login({ email: "new@example.org", password: PW, keep: "on" })), /max-age/i);
+});
+
+// Security review 2026-12-17: the counter only grew. A stranger with nothing but the e-mail address could
+// keep an account in its cooldown for good - one wrong try every 30 minutes - and even the right password
+// was refused, also when confirming an action in a session that was signed in long before.
+test("strangers cannot lock a person out", { skip: !enabled }, async () => {
+  const admin = client();
+  assert.equal((await admin("POST", "/api/login", { email: "admin@example.org", password: PW })).status, 200);
+  const inv = await admin("POST", "/api/users", { name: "Lea Lang", email: "lea@example.org" });
+  assert.equal((await client()("POST", "/api/token/use", { token: tokenOf(inv.json.link), password: PW })).status, 200);
+  const signIn = async (password: string, device?: string) => {
+    const r = await fetch(`${base}/api/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": `10.1.0.${++clients}`, ...(device ? { cookie: device } : {}) },
+      body: JSON.stringify({ email: "lea@example.org", password }),
+    });
+    const cookies = r.headers.getSetCookie();
+    const pick = (name: string) => cookies.find((c) => c.startsWith(`${name}=`));
+    return { status: r.status, device: pick("tt_device")?.split(";")[0], deviceCookie: pick("tt_device"), session: pick("tt_session")?.split(";")[0] };
+  };
+  const stranger = async () => {
+    for (let i = 0; i < 6; i++) assert.equal((await signIn(`wrong-${i}-xxxxxxxx`)).status, 401);
+  };
+
+  const first = await signIn(PW);
+  assert.equal(first.status, 200);
+  assert.ok(first.device, "the device is remembered");
+  assert.match(first.deviceCookie!, /HttpOnly/i);
+  assert.match(first.deviceCookie!, /Path=\/api\/login/i, "only sent when signing in");
+
+  await stranger();
+  assert.equal((await signIn(PW)).status, 401, "a stranger's device waits");
+  assert.equal((await signIn(PW, first.device)).status, 200, "Lea's own device does not");
+
+  // Signed in already: the cooldown strangers caused does not stop her from confirming an action.
+  await stranger();
+  const asLea = (path: string, body: object) =>
+    fetch(`${base}${path}`, { method: "POST", headers: { "content-type": "application/json", cookie: first.session! }, body: JSON.stringify(body) }).then((r) => r.status);
+  assert.equal(await asLea("/api/me/totp", { password: PW }), 200);
+  // Her own wrong tries count in the session: after five it ends.
+  for (let i = 0; i < 5; i++) assert.equal(await asLea("/api/me/totp", { password: `wrong-${i}-xxxxxxxx` }), 403);
+  const me = await fetch(`${base}/api/me`, { headers: { cookie: first.session! } });
+  assert.equal(me.status, 401, "five wrong passwords end the session");
+
+  // Wrong passwords on her device count there; after five it is a stranger's device again.
+  for (let i = 0; i < 5; i++) assert.equal((await signIn(`wrong-d${i}-xxxxxxx`, first.device)).status, 401);
+  assert.equal((await signIn(PW, first.device)).status, 401, "forgotten after five wrong tries");
+
+  const list = JSON.stringify((await admin("GET", "/api/users")).json);
+  assert.ok(!list.includes("devices") && !list.includes(first.device!.split("=")[1]!), "nothing about devices leaves the server");
 });

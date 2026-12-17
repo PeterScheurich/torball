@@ -72,6 +72,10 @@ export const en: Texts = {
     back: "Back to sign-in",
   },
   link: {
+    titleEmail: "Confirm the new e-mail address",
+    emailHello: (name: string, email: string) => `Hello ${name}, you want to sign in with ${email} from now on.`,
+    emailConfirm: "Confirm this address",
+    emailDone: (email: string) => `Done. From now on you sign in with ${email}.`,
     titleInvite: "Accept invitation",
     titleReset: "Set a new password",
     checking: "Checking the link …",
@@ -84,6 +88,8 @@ export const en: Texts = {
     hint: "A long phrase made of several words is secure and easy to type. Special characters are not needed.",
   },
   account: {
+    emailSent: (email: string) => `We sent a link to ${email}. The new address counts only once you open it.`,
+    emailWaiting: (email: string) => `Waiting for confirmation: ${email}. Open the link in the mail to that address.`,
     title: "My account",
     changePassword: "Change password",
     current: "Current password",
@@ -135,6 +141,9 @@ export const en: Texts = {
   },
   users: {
     title: "Users",
+    confirmLabel: "Your password to confirm",
+    confirmHint:
+      "Needed for invitations with more rights and for changes to other accounts. It stays on this page only and is not stored anywhere.",
     withTotp: "with two-factor sign-in",
     totpOff: (name) => `Switch off two-factor sign-in for ${name}`,
     totpConfirm: (name) => `Switch off two-factor sign-in for ${name}? The password alone will then be enough. Only do this if you are sure that ${name} asked for it personally.`,
@@ -716,7 +725,7 @@ export const en: Texts = {
     securities: { starttls: "STARTTLS (usual, port 587)", tls: "TLS (port 465)", none: "None (only in your own network)" },
     portHint: "Empty means: the usual port of the chosen encryption.",
     mailPassword: "Password",
-    passwordSet: "A password is saved. It is never shown. A new entry replaces it.",
+    passwordSet: "A password is saved. It is never shown. A new entry replaces it. If the server, port, encryption or user changes, it is deleted and has to be entered again.",
     passwordMissing: "No password is saved yet.",
     test: "Send test e-mail",
     testHint: (to: string) => `The test e-mail goes to your own address, the one you are signed in with: ${to}. It also works while sending is switched off.`,
@@ -927,13 +936,15 @@ export const en: Texts = {
   about: { intro: "New here? Torball Tournaments helps you plan and run tournaments.", link: "The app at a glance", footer: "About the app" },
   update: { text: "There is a new version of the app. Reload as soon as you have finished what you are typing.", reload: "Reload", later: "Later" },
   sync: {
+    full: "The tournament is full: the server takes no new entries. Reading and deleting still work. Please contact an admin.",
     synced: "Everything is on the server.",
     pending: (n) => (n === 1 ? "1 change is not on the server yet." : `${n} changes are not on the server yet.`),
     signedOut: "You are no longer signed in. Your entries stay on this device and are transferred once you sign in again.",
     signIn: "Sign in again",
     offline: "No connection to the server. Entries are saved on this device.",
     rejected: (n) => (n === 1 ? "1 change was rejected by the server." : `${n} changes were rejected by the server.`),
-    rejectedHint: "This happens when your rights have changed. The tournament management can help.",
+    rejectedHint:
+      "This happens when your rights have changed or someone else has changed the same entry in the meantime. The tournament management can help.",
   },
   protocol: {
     title: (a, b) => `Match record: ${a} against ${b}`,
@@ -1173,6 +1184,11 @@ export const en: Texts = {
       "The code is wrong or was used already": "The code is wrong or has been used already. Please wait for the next one.",
       "Too many wrong attempts, please wait a few minutes": "Too many wrong attempts. Please wait a few minutes.",
       "The current password is wrong": "The current password is wrong.",
+      "Your account has as many tournaments as it may have. Empty the trash or ask an admin": "Your account already has as many tournaments as it may have. Empty the trash or ask an admin.",
+      "Your account has as many hall servers as it may have. Remove one you no longer use": "Your account already has as many hall servers as it may have. Remove one you no longer need.",
+      "The server is busy, please try again in a moment": "The server is very busy right now. Please try again in a moment.",
+      "Request from another page refused": "This request did not come from this page and was refused. Reload the page and try again.",
+      "Please confirm with your password": "Please enter your password above to confirm.",
       "An account with this e-mail address exists already": "An account with this email address already exists.",
       "Name and a valid e-mail address are required": "Please enter a name and a valid email address.",
       "The setting is not valid": "This entry is not valid and was not saved.",

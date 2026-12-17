@@ -14,5 +14,8 @@ export function registerHeaders(app: FastifyInstance, cfg: Config) {
     // Without includeSubDomains: other services may share the domain.
     ...(cfg.cookieSecure ? { "strict-transport-security": "max-age=15552000" } : {}),
   };
-  app.addHook("onSend", async (_req, reply) => void reply.headers(headers));
+  // What comes out of a tournament database is data, never a page: even if something got in that a
+  // browser would render, it runs no script and has no access to this address (security review 2026-12-17).
+  const data = { ...headers, "content-security-policy": "default-src 'none'; frame-ancestors 'none'; sandbox" };
+  app.addHook("onSend", async (req, reply) => void reply.headers(req.url.startsWith("/db/") ? data : headers));
 }

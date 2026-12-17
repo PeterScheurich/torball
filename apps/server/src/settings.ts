@@ -82,6 +82,8 @@ const FIELDS: { [K in keyof Required<Settings>]: (v: unknown) => Settings[K] } =
   mailFrom: matching(200, EMAIL),
 };
 
+const CONNECTION = ["mailHost", "mailPort", "mailSecurity", "mailUser"] as const;
+
 /** The change as it is stored, or null if something in it is unknown or not valid. An empty value clears a field. */
 export function applyChange(old: Settings, change: unknown): Settings | null {
   if (!change || typeof change !== "object" || Array.isArray(change)) return null;
@@ -95,6 +97,9 @@ export function applyChange(old: Settings, change: unknown): Settings | null {
       next[key] = clean;
     }
   }
+  // The stored mail password goes only to the server it was entered for (security review 2026-12-17):
+  // whoever changes where mail goes, or how, enters it again.
+  if (!Object.hasOwn(change, "mailPassword") && CONNECTION.some((k) => next[k] !== old[k])) delete next.mailPassword;
   return next as Settings;
 }
 

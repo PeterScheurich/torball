@@ -18,7 +18,7 @@
     "@tt/shared": "*",
     "bcryptjs": "^3.0.3",
     "fastify": "^5.2.0",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^10.6.7",
     "pouchdb-adapter-http": "^9.0.0",
     "pouchdb-core": "^9.0.0",
     "pouchdb-replication": "^9.0.0"

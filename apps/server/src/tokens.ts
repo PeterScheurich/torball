@@ -1,9 +1,10 @@
-// One-time links for an invitation or a new password.
+// One-time links for an invitation, a new password or a new e-mail address.
 import { randomBytes } from "node:crypto";
 import { sha256, type Store, type TokenDoc } from "./store.ts";
 
 export const INVITE_DAYS = 7;
 export const RESET_MINUTES = 60;
+export const EMAIL_HOURS = 24;
 
 /** One open link per kind and account: a new one replaces the old. */
 export async function newToken(store: Store, kind: TokenDoc["kind"], userId: string) {
@@ -11,7 +12,7 @@ export async function newToken(store: Store, kind: TokenDoc["kind"], userId: str
     if (old._rev) await store.remove(old._id, old._rev).catch(() => {});
   }
   const token = randomBytes(24).toString("base64url");
-  const minutes = kind === "invite" ? INVITE_DAYS * 24 * 60 : RESET_MINUTES;
+  const minutes = kind === "invite" ? INVITE_DAYS * 24 * 60 : kind === "email" ? EMAIL_HOURS * 60 : RESET_MINUTES;
   await store.put<TokenDoc>({
     _id: `token:${sha256(token)}`,
     docType: "token",

@@ -20,7 +20,6 @@ import { isTournamentId, tournamentDbName, type Role } from "@tt/shared";
 import type { Config } from "./config.ts";
 import type { Couch } from "./couch.ts";
 import { HttpError } from "./errors.ts";
-import { checkPassword } from "./auth.ts";
 import { sha256, type InstanceDoc, type LinkDoc, type PairingDoc, type Store, type TournamentIndexDoc, type UserDoc } from "./store.ts";
 import { createTournamentDb, setSecurity } from "./tournamentDb.ts";
 import { createSyncManager } from "./hallSync.ts";
@@ -53,10 +52,11 @@ interface Ctx {
   store: Store;
   requireUser(req: FastifyRequest): Promise<UserDoc>;
   roleIn(user: UserDoc, tournamentId: string): Promise<Role | null>;
+  confirmPassword(me: UserDoc, password: unknown): Promise<void>;
 }
 
 export function registerHall(app: FastifyInstance, ctx: Ctx) {
-  const { cfg, couch, store, requireUser, roleIn } = ctx;
+  const { cfg, couch, store, requireUser, roleIn, confirmPassword } = ctx;
   const sync = createSyncManager(cfg, app.log);
   app.addHook("onClose", async () => sync.stopAll());
 
@@ -66,8 +66,8 @@ export function registerHall(app: FastifyInstance, ctx: Ctx) {
   // tournaments into a hall.
   app.post("/api/instances/pairing", { config: SENSITIVE }, async (req) => {
     const user = await requireUser(req);
-    const b = (req.body ?? {}) as { password?: string };
-    if (!(await checkPassword(user, String(b.password ?? "")))) throw new HttpError(403, "Password is wrong");
+    // Counted like every confirmation: guessing the password here must not cost nothing.
+    await confirmPassword(user, (req.body as { password?: unknown } | undefined)?.password);
     const code = newCode();
     const expiresAt = new Date(Date.now() + PAIRING_MS).toISOString();
     await store.put<PairingDoc>({ _id: `pairing:${sha256(normCode(code))}`, docType: "pairing", ownerId: user._id, expiresAt });
@@ -80,9 +80,14 @@ export function registerHall(app: FastifyInstance, ctx: Ctx) {
     if (!pairing || pairing.docType !== "pairing" || pairing.expiresAt < new Date().toISOString()) {
       throw new HttpError(404, "Pairing code is wrong or expired");
     }
-    await store.remove(pairing._id, pairing._rev!); // one-time
     const owner = await store.get<UserDoc>(pairing.ownerId);
     if (!owner || owner.locked) throw new HttpError(404, "Pairing code is wrong or expired");
+    // Checked before the code is used up: after removing a hall server the same code still works.
+    const max = cfg.limits.hallsPerAccount;
+    if ((await store.findAll<InstanceDoc>({ docType: "instance", ownerId: owner._id })).length >= max) {
+      throw new HttpError(409, "Your account has as many hall servers as it may have. Remove one you no longer use");
+    }
+    await store.remove(pairing._id, pairing._rev!); // one-time
     const token = randomBytes(32).toString("base64url");
     const hash = sha256(token);
     const name = String(b.name ?? "").trim().slice(0, 80) || "Hallen-Server";

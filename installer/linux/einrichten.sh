@@ -2,7 +2,10 @@
 #
 # Torball-Turniere auf einem eigenen Linux-Server einrichten oder aktualisieren.
 #
-#   sudo bash einrichten.sh [--adresse=https://turniere.example.org] [--port=3200] [--ja]
+#   sudo bash einrichten.sh [--adresse=https://turniere.example.org] [--port=3200] [--proxy=10.0.0.2] [--ja] (geheimnis-pruefung: erlaubt (allgemeine Beispieladresse, kein echtes Netz))
+#
+# --proxy: Adresse des Reverse-Proxys. Nur er darf dann sagen, von wo eine Anfrage kommt (sonst jedes
+# Gerät in einem privaten Netz). Geht auch bei einer Aktualisierung; --proxy=keiner nimmt es zurück.
 #
 # Das Skript gehört zum Paket (scripts/baue-linux-paket.mjs) und erwartet den Ordner "app" neben sich.
 # Gedacht ist es für einen Rechner, auf dem sonst nichts läuft: eine kleine virtuelle Maschine oder ein
@@ -29,12 +32,28 @@ schritt() { echo; echo "== $* =="; }
 # Nur Buchstaben und Ziffern: passt ohne Anführungszeichen in jede Konfigurationsdatei.
 zufall() { openssl rand -hex "$1"; }
 
+# Kennt dieser Rechner den Namen in der Adresse? Fängt Tippfehler und stehen gebliebene Platzhalter ab.
+# Eine IP-Adresse braucht keine Auflösung. Mit --ja nur ein Hinweis, sonst eine Rückfrage.
+pruefe_adresse() {
+  local name="${1#*://}"
+  name="${name%%:*}"
+  [[ "$name" =~ ^[0-9.]+$ ]] && return 0
+  getent hosts "$name" >/dev/null 2>&1 && return 0
+  echo
+  echo "Hinweis: Den Namen ${name} kennt dieser Rechner nicht. Ist die Adresse richtig geschrieben?"
+  [[ "$JA" == true ]] && return 0
+  read -r -p "Trotzdem mit ${1} weitermachen? (j/n) " antwort
+  [[ "$antwort" =~ ^[jJ] ]] || { echo "Abgebrochen, es wurde nichts verändert."; exit 0; }
+}
+
 ADRESSE=""
 PORT=3200
+PROXY=""
 JA=false
 for arg in "$@"; do
   case "$arg" in
     --adresse=*) ADRESSE="${arg#*=}" ;;
+    --proxy=*) PROXY="${arg#*=}" ;;
     --port=*) PORT="${arg#*=}" ;;
     --ja) JA=true ;;
     *) fehler "Unbekannte Angabe: ${arg}" ;;
@@ -50,6 +69,8 @@ case " ${ID:-} ${ID_LIKE:-} " in *" debian "*|*" ubuntu "*) ;; *) fehler "Unters
 case "$(dpkg --print-architecture)" in amd64|arm64) ;; *) fehler "Die Datenbank CouchDB gibt es nur für 64-Bit-Systeme." ;; esac
 command -v systemctl >/dev/null || fehler "Dieses System arbeitet ohne systemd."
 [[ "$PORT" =~ ^[0-9]+$ ]] && (( PORT >= 1024 && PORT <= 65535 )) || fehler "Der Port muss zwischen 1024 und 65535 liegen."
+# Genau geprüft wird beim Start der App; hier nur, dass nichts anderes in die Einstellungen gerät.
+[[ -z "$PROXY" || "$PROXY" == keiner || "$PROXY" =~ ^[0-9A-Fa-f.:/,]+$ ]] || fehler "--proxy erwartet eine Adresse wie 10.0.0.2 oder ein Netz wie 10.0.0.0/24."  # geheimnis-pruefung: erlaubt (allgemeine Beispieladresse, kein echtes Netz)
 
 NEU=true
 [[ -f "$ENV_DATEI" ]] && NEU=false
@@ -64,6 +85,7 @@ if [[ "$NEU" == true ]]; then
   fi
   ADRESSE="${ADRESSE%/}"
   [[ "$ADRESSE" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || fehler "Die Adresse muss mit https:// oder http:// anfangen und darf keinen Pfad enthalten."
+  pruefe_adresse "$ADRESSE"
   if [[ "$JA" == false ]]; then
     cat <<TEXT
 
@@ -72,6 +94,7 @@ Das passiert jetzt auf diesem Rechner:
   - Die App kommt nach ${BASIS} und läuft als Dienst "${DIENST}" auf Port ${PORT}.
   - Jede Nacht wird eine Sicherung nach ${SICHERUNGEN} geschrieben und 14 Tage aufbewahrt.
   - Die Systemprotokolle dieses Rechners werden nur noch 14 Tage aufbewahrt, weil darin IP-Adressen stehen.
+  - Sicherheitsupdates des Systems werden automatisch eingespielt (unattended-upgrades).
 TEXT
     read -r -p "Einverstanden? (j/n) " antwort
     [[ "$antwort" =~ ^[jJ] ]] || { echo "Abgebrochen, es wurde nichts verändert."; exit 0; }
@@ -102,6 +125,13 @@ if ! command -v node >/dev/null || [[ "$(node -v | sed 's/^v\([0-9]*\).*/\1/')" 
   schritt "Node.js ${NODE_MAJOR}"
   curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash -
   apt-get install -y -q nodejs
+fi
+
+if [[ "$NEU" == true ]] && ! dpkg -s unattended-upgrades >/dev/null 2>&1; then
+  schritt "Automatische Sicherheitsupdates"
+  apt-get install -y -q unattended-upgrades
+  # Nur die Sicherheitsupdates der Distribution (Voreinstellung des Pakets), ohne Neustart.
+  printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades
 fi
 
 install -d -m 750 "$KONF"
@@ -166,6 +196,10 @@ ENV
   printf '[Journal]\nMaxRetentionSec=14day\nMaxFileSec=1day\n' > /etc/systemd/journald.conf.d/torball-turniere.conf
   systemctl restart systemd-journald
 fi
+if [[ -n "$PROXY" ]]; then
+  sed -i '/^TRUST_PROXY=/d' "$ENV_DATEI"
+  [[ "$PROXY" == keiner ]] || echo "TRUST_PROXY=${PROXY}" >> "$ENV_DATEI"
+fi
 
 # Die Sicherungen gehören root: Auch wer die App kapert, kann sie weder lesen noch löschen.
 install -d -m 700 "$SICHERUNGEN"
@@ -209,10 +243,37 @@ Environment=NODE_ENV=production
 ExecStart=$(command -v node) --env-file=${ENV_DATEI} main.js
 Restart=on-failure
 RestartSec=5
+# Abgeschottet (Sicherheitsprüfung 2026-12-17): Die App liest nur ihre Dateien und spricht übers Netz.
+# Sie schreibt nirgends hin, braucht keine Rechte von root und keine Geräte. Prüfen mit:
+#   systemd-analyze security ${DIENST}
+UMask=0077
 NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
 PrivateTmp=true
+PrivateDevices=true
 ProtectSystem=strict
 ProtectHome=true
+ProtectProc=invisible
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RemoveIPC=true
+# AF_NETLINK: die Netzwerkadressen, die die App für Helfer-Links in der Halle anzeigt.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+# Ein nicht erlaubter Aufruf scheitert nur, statt den Dienst zu beenden.
+SystemCallErrorNumber=EPERM
+# Bewusst NICHT MemoryDenyWriteExecute: Node übersetzt JavaScript zur Laufzeit und bräche damit ab.
+TasksMax=256
 
 [Install]
 WantedBy=multi-user.target

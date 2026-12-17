@@ -31,7 +31,9 @@ export function SyncStatus({ state }: { state: SyncState }) {
       </p>
       {state.rejected.length > 0 && (
         <p role="alert" className="sync-rejected">
-          {t.sync.rejected(state.rejected.length)} {t.sync.rejectedHint}
+          {t.sync.rejected(state.rejected.length)}{" "}
+          {/* The server's reason for a full tournament (apps/server/src/app.ts) gets its own hint. */}
+          {state.rejected.some((r) => r.reason === "the tournament is full") ? t.sync.full : t.sync.rejectedHint}
         </p>
       )}
     </div>

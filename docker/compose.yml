@@ -1,5 +1,11 @@
 # The app and its own database in two containers. installer/linux/einrichten-docker.sh builds both images
 # from the Linux package and writes the settings used here.
+#
+# Locked down (security review 2026-12-17): the database sits in a network without a way out and
+# without ports; the app container is read-only, without any Linux capability and cannot gain rights.
+x-hardened: &hardened
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
 services:
   couchdb:
     image: ${COMPOSE_PROJECT_NAME}-couchdb
@@ -9,6 +15,12 @@ services:
       COUCHDB_USER: admin
       COUCHDB_PASSWORD: ${COUCH_ADMIN_PASSWORD}
       COUCHDB_SECRET: ${COUCH_SECRET}
+    <<: *hardened
+    # The start script of the image fixes file owners and then drops to the couchdb user: that needs
+    # these few capabilities, nothing more.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    networks: [database]
     volumes:
       - couchdb-data:/opt/couchdb/data
     # No ports: only the app reaches the database. The system's journal limits how long logs are kept.
@@ -19,6 +31,11 @@ services:
     pull_policy: never
     restart: unless-stopped
     depends_on: [couchdb]
+    <<: *hardened
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    networks: [database, outside]
     environment:
       COUCH_URL: http://couchdb:5984
       COUCH_ADMIN_USER: admin
@@ -27,8 +44,15 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE}
       SETUP_CODE: ${SETUP_CODE}
       DEMO: ${DEMO}
+      TRUST_PROXY: ${TRUST_PROXY:-}
     ports:
       - "${APP_PORT}:3200"
     logging: *journal
+networks:
+  # internal: no way into or out of it from anywhere but the two containers.
+  database:
+    internal: true
+  # The app's way out: the port for the reverse proxy and mail to the mail server.
+  outside:
 volumes:
   couchdb-data:

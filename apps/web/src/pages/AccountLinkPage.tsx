@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, errorText, type Me } from "../api.ts";
 import { useAuth } from "../auth.tsx";
@@ -20,7 +20,14 @@ export function AccountLinkPage() {
     if (fromLink) sessionStorage.setItem(TOKEN_KEY, fromLink);
     return fromLink ?? sessionStorage.getItem(TOKEN_KEY) ?? "";
   });
-  const [info, setInfo] = useState<{ kind: "invite" | "reset"; name: string; email: string } | null>(null);
+  const [info, setInfo] = useState<{ kind: "invite" | "reset" | "email"; name: string; email: string } | null>(null);
+  const [done, setDone] = useState(false);
+  // The button goes away once it is done: the focus moves to the message instead of getting lost.
+  const doneRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (done) doneRef.current?.focus();
+  }, [done]);
+  const { reload } = useAuth();
   const [state, setState] = useState<"checking" | "ready" | "invalid">("checking");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -28,7 +35,7 @@ export function AccountLinkPage() {
   useEffect(() => {
     if (window.location.hash) history.replaceState(null, "", window.location.pathname);
     if (!token) return setState("invalid");
-    api<{ kind: "invite" | "reset"; name: string; email: string }>("POST", "/token/check", { token })
+    api<{ kind: "invite" | "reset" | "email"; name: string; email: string }>("POST", "/token/check", { token })
       .then((i) => {
         setInfo(i);
         setState("ready");
@@ -54,7 +61,23 @@ export function AccountLinkPage() {
     }
   }
 
-  const title = info?.kind === "reset" ? t.link.titleReset : t.link.titleInvite;
+  /** A link sent to a new address: one button, no password. */
+  async function confirmEmail() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api("POST", "/token/email", { token });
+      sessionStorage.removeItem(TOKEN_KEY);
+      setDone(true);
+      await reload().catch(() => {});
+    } catch (err) {
+      setError(errorText(err, t.errors));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const title = info?.kind === "email" ? t.link.titleEmail : info?.kind === "reset" ? t.link.titleReset : t.link.titleInvite;
   return (
     <section className="narrow">
       <PageHeading>{title}</PageHeading>
@@ -64,7 +87,21 @@ export function AccountLinkPage() {
           {t.link.invalid}
         </p>
       )}
-      {state === "ready" && info && (
+      {state === "ready" && info?.kind === "email" && (
+        <>
+          <p>{t.link.emailHello(info.name, info.email)}</p>
+          <p role="status" ref={doneRef} tabIndex={-1}>
+            {done ? t.link.emailDone(info.email) : ""}
+          </p>
+          {error && <p role="alert" className="error">{error}</p>}
+          {!done && (
+            <button type="button" onClick={() => void confirmEmail()} disabled={busy}>
+              {t.link.emailConfirm}
+            </button>
+          )}
+        </>
+      )}
+      {state === "ready" && info && info.kind !== "email" && (
         <>
           <p>{t.link.hello(info.name, info.email)}</p>
           <p>{t.link.hint}</p>

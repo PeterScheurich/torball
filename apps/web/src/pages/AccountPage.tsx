@@ -74,9 +74,9 @@ function Person({ announce }: { announce: (text: string) => void }) {
   async function save(of: "name" | "email", body: object, done: string) {
     setError(null);
     try {
-      await api("PUT", "/me", body);
+      const answer = await api<{ emailPending?: string }>("PUT", "/me", body);
       await reload();
-      announce(done);
+      announce(of === "email" && answer.emailPending ? t.account.emailSent(answer.emailPending) : done);
       return true;
     } catch (err) {
       setError({ of, text: errorText(err, t.errors) });
@@ -102,6 +102,7 @@ function Person({ announce }: { announce: (text: string) => void }) {
         {error?.of === "name" && <p role="alert" className="error">{error.text}</p>}
       </div>
       <p>{t.account.emailNow(me?.email ?? "")}</p>
+      {me?.emailPending && <p>{t.account.emailWaiting(me.emailPending)}</p>}
       <details>
         <summary>{t.account.changeEmail}</summary>
         <form onSubmit={changeEmail}>

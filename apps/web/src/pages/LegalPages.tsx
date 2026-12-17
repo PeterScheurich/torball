@@ -151,9 +151,17 @@ export function PrivacyPage() {
 
           <h2>Anmeldung, Cookie und Browser-Speicher</h2>
           <p>
-            Nach der Anmeldung setzt die Anwendung ein Cookie mit dem Namen tt_session. Es ist für die Anmeldung technisch nötig. Ohne die Option „Angemeldet bleiben“
-            löscht der Browser es beim Schließen. Mit der Option und bei Helfern bleibt es bis zu sieben Tage im Browser. Die Anmeldung selbst endet in jedem Fall nach zwölf
-            Stunden ohne Nutzung.
+            Nach der Anmeldung setzt die Anwendung ein Cookie mit dem Namen tt_session (bei verschlüsselter Verbindung __Host-tt_session). Es ist für die Anmeldung technisch
+            nötig. Ohne die Option „Angemeldet bleiben“ löscht der Browser es beim Schließen. Mit der Option und bei Helfern bleibt es bis zu sieben Tage im Browser. Die
+            Anmeldung selbst endet in jedem Fall nach zwölf Stunden ohne Nutzung.
+          </p>
+          <p>
+            Nach einer erfolgreichen Anmeldung mit einem Konto setzt die Anwendung außerdem das Cookie tt_device (bei verschlüsselter Verbindung __Secure-tt_device). Es
+            enthält eine zufällige Kennung und wird nur beim Anmelden an den Server geschickt. Daran erkennt die Anwendung ein Gerät wieder, mit dem du dich schon einmal
+            angemeldet hast: Sperren Fremde dein Konto durch falsche Passwörter vorübergehend, kannst du dich auf diesem Gerät trotzdem anmelden. Am Konto gespeichert wird
+            dafür nur eine Prüfsumme (Hash) der Kennung, aus der sie sich nicht zurückrechnen lässt, mit dem Zeitpunkt der letzten Anmeldung, höchstens für zehn Geräte. Das Cookie bleibt ein Jahr im Browser.
+            Wer ein neues Passwort über einen Link setzt, macht alle gemerkten Geräte ungültig. Das Cookie dient der Sicherheit des Kontos und ist dafür erforderlich (§ 25
+            Abs. 2 TDDDG).
           </p>
           <p>
             Damit die Anwendung ohne Verbindung funktioniert, speichert sie im Browser deinen Namen und deine E-Mail-Adresse, deine Turnierliste und von jedem geöffneten
@@ -173,8 +181,9 @@ export function PrivacyPage() {
           </p>
           <p>
             Die Angabe, ob jemand sehend ist, und die genaue Einstufung (B1, B2, B3 oder ärztliches Attest) sagen etwas über die Gesundheit aus. Die genaue Einstufung wird nur
-            erfasst, wenn die Turnierleitung das in den Regeln einschaltet. Diese Angaben erscheinen nicht auf öffentlichen Seiten. Auf den Geräten aller, die das Turnier
-            mit Konto oder Helfer-Link öffnen, sind sie Teil der Turnierkopie.
+            erfasst, wenn die Turnierleitung das in den Regeln einschaltet. Diese Angaben erscheinen nicht auf öffentlichen Seiten. Die genaue Einstufung kommt nur auf
+            Geräte der Turnierleitung; für alle anderen, die das Turnier mit Konto oder Helfer-Link öffnen, entfernt der Server sie, bevor die Daten das Gerät erreichen.
+            Die Angabe, ob jemand sehend ist, ist dagegen auf allen diesen Geräten Teil der Turnierkopie, weil die Spielregeln davon abhängen.
           </p>
           <p>
             Die Turnierleitung entscheidet, welche Daten sie erfasst und freigibt. Sie ist dafür verantwortlich, dass sie diese Daten verarbeiten darf, etwa weil die

@@ -43,7 +43,10 @@ export function deviceId(): string {
   return id;
 }
 
-export function openTournamentDb(tournamentId: string, dbName: string): TournamentDb {
+/** A change the server refused, as PouchDB reports it. */
+type Refusal = { id?: string; message?: string; reason?: string };
+
+export function openTournamentDb(tournamentId: string, dbName: string, role?: string): TournamentDb {
   const local = new PouchDB(`tt-${tournamentId}`);
   const listeners = new Set<Listener>();
   const notify = () => listeners.forEach((l) => l());
@@ -92,7 +95,10 @@ export function openTournamentDb(tournamentId: string, dbName: string): Tourname
       }
       notify();
     })
-    .on("denied", (err: { id?: string; message?: string; reason?: string }) => {
+    .on("denied", (denied: Refusal | { direction?: string; doc?: Refusal }) => {
+      // sync() hands the refusal over wrapped ({ direction, doc }), replicate() as it is: without
+      // unwrapping, the id and reason were lost and a refused change stayed "not yet on the server".
+      const err: Refusal = "doc" in denied && denied.doc ? denied.doc : (denied as Refusal);
       const id = err.id ?? "?";
       outbox.delete(id);
       state.rejected = [...state.rejected.filter((r) => r.id !== id), { id, reason: err.reason ?? err.message ?? "" }];
@@ -150,16 +156,42 @@ export function openTournamentDb(tournamentId: string, dbName: string): Tourname
     for (const row of r.rows) observe(row.id);
   });
 
+  async function save<T extends { _id: string; _rev?: string }>(doc: T) {
+    const r = await local.put(doc);
+    outbox.set(doc._id, r.rev);
+    persist();
+    return { ...doc, _rev: r.rev };
+  }
+
+  /**
+   * Only the lead gets the classification of players (health data, the server takes it out for every
+   * other role). A copy made under another role has the same revisions without the field, so
+   * replication brings nothing new once the person becomes lead - and editing a player would lose
+   * the classification. The lead's device therefore puts back what the server holds for the same
+   * revision. Without a connection this waits for the next time.
+   */
+  async function catchUpAsLead() {
+    if (role !== "lead") return;
+    try {
+      const range = { include_docs: true, startkey: "player:", endkey: "player:\uffff" };
+      type Rows = { rows: { id: string; doc?: { _id: string; _rev: string; classification?: string } }[] };
+      const [mine, theirs]: Rows[] = await Promise.all([local.allDocs(range), remote.allDocs(range)]);
+      const server = new Map(theirs.rows.map((r) => [r.id, r.doc]));
+      for (const { id, doc } of mine.rows) {
+        const there = server.get(id);
+        if (doc && there && doc._rev === there._rev && there.classification !== undefined && doc.classification === undefined)
+          await save({ ...doc, classification: there.classification });
+      }
+    } catch {
+      /* offline: next time */
+    }
+  }
+
   return {
     local,
     clock,
-    ready: firstCopy(),
-    async save(doc) {
-      const r = await local.put(doc);
-      outbox.set(doc._id, r.rev);
-      persist();
-      return { ...doc, _rev: r.rev };
-    },
+    ready: firstCopy().then(catchUpAsLead),
+    save,
     sync: () => state,
     onChange(fn) {
       listeners.add(fn);

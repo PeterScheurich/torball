@@ -2,7 +2,10 @@
 #
 # Torball-Turniere mit Docker einrichten oder aktualisieren, zum Beispiel als Demo.
 #
-#   sudo bash einrichten-docker.sh --name=torball-demo --demo --adresse=https://demo.example.org [--port=3200] [--ja]
+#   sudo bash einrichten-docker.sh --name=torball-demo --demo --adresse=https://demo.example.org [--port=3200] [--proxy=10.0.0.2] [--ja] (geheimnis-pruefung: erlaubt (allgemeine Beispieladresse, kein echtes Netz))
+#
+# --proxy: Adresse des Reverse-Proxys, wie bei einrichten.sh. Geht auch bei einer Aktualisierung;
+# --proxy=keiner nimmt es zurück.
 #
 # Gedacht ist es für einen Rechner, auf dem schon anderes läuft: App und Datenbank laufen in eigenen
 # Containern, eine vorhandene CouchDB bleibt unberührt. Für einen eigenen Rechner ist einrichten.sh einfacher.
@@ -16,10 +19,25 @@ fehler() { echo; echo "FEHLER: $*" >&2; exit 1; }
 schritt() { echo; echo "== $* =="; }
 zufall() { od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; }
 
+# Kennt dieser Rechner den Namen in der Adresse? Fängt Tippfehler und stehen gebliebene Platzhalter ab.
+# Eine IP-Adresse braucht keine Auflösung. Mit --ja nur ein Hinweis, sonst eine Rückfrage.
+pruefe_adresse() {
+  local name="${1#*://}"
+  name="${name%%:*}"
+  [[ "$name" =~ ^[0-9.]+$ ]] && return 0
+  getent hosts "$name" >/dev/null 2>&1 && return 0
+  echo
+  echo "Hinweis: Den Namen ${name} kennt dieser Rechner nicht. Ist die Adresse richtig geschrieben?"
+  [[ "$JA" == true ]] && return 0
+  read -r -p "Trotzdem mit ${1} weitermachen? (j/n) " antwort
+  [[ "$antwort" =~ ^[jJ] ]] || { echo "Abgebrochen, es wurde nichts verändert."; exit 0; }
+}
+
 NAME=torball-turniere-docker
 ADRESSE=""
 PORT=3200
 DEMO=false
+PROXY=""
 JA=false
 for arg in "$@"; do
   case "$arg" in
@@ -27,6 +45,7 @@ for arg in "$@"; do
     --adresse=*) ADRESSE="${arg#*=}" ;;
     --port=*) PORT="${arg#*=}" ;;
     --demo) DEMO=true ;;
+    --proxy=*) PROXY="${arg#*=}" ;;
     --ja) JA=true ;;
     *) fehler "Unbekannte Angabe: ${arg}" ;;
   esac
@@ -36,6 +55,7 @@ done
 [[ $EUID -eq 0 ]] || fehler "Bitte mit sudo oder als root starten."
 [[ -f "${HIER}/app/main.js" && -f "${HIER}/docker/compose.yml" ]] || fehler "Die Ordner app und docker fehlen. Bitte das Paket vollständig entpacken."
 [[ "$NAME" =~ ^[a-z][a-z0-9-]+$ && "$NAME" != torball-turniere ]] || fehler "Der Name darf nur kleine Buchstaben, Ziffern und Bindestriche enthalten und nicht torball-turniere heißen."
+[[ -z "$PROXY" || "$PROXY" == keiner || "$PROXY" =~ ^[0-9A-Fa-f.:/,]+$ ]] || fehler "--proxy erwartet eine Adresse wie 10.0.0.2 oder ein Netz wie 10.0.0.0/24."  # geheimnis-pruefung: erlaubt (allgemeine Beispieladresse, kein echtes Netz)
 ZIEL="/opt/${NAME}"
 ENV_DATEI="${ZIEL}/einstellungen.env"
 NEU=true
@@ -44,6 +64,7 @@ if [[ "$NEU" == true ]]; then
   [[ -e "$ZIEL" ]] && fehler "${ZIEL} gibt es schon und stammt nicht von diesem Skript. Es wurde nichts verändert."
   ADRESSE="${ADRESSE%/}"
   [[ "$ADRESSE" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || fehler "Bitte --adresse=https://... angeben, ohne Pfad am Ende."
+  pruefe_adresse "$ADRESSE"
   [[ "$PORT" =~ ^[0-9]+$ ]] && (( PORT >= 1024 && PORT <= 65535 )) || fehler "Der Port muss zwischen 1024 und 65535 liegen."
   if (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null; then fehler "Port ${PORT} ist schon belegt. Nimm mit --port=... einen anderen."; fi
   if [[ "$JA" == false ]]; then
@@ -109,6 +130,10 @@ ENV
   mkdir -p /etc/systemd/journald.conf.d
   printf '[Journal]\nMaxRetentionSec=14day\nMaxFileSec=1day\n' > /etc/systemd/journald.conf.d/torball-turniere.conf
   systemctl restart systemd-journald
+fi
+if [[ -n "$PROXY" ]]; then
+  sed -i '/^TRUST_PROXY=/d' "$ENV_DATEI"
+  [[ "$PROXY" == keiner ]] || echo "TRUST_PROXY=${PROXY}" >> "$ENV_DATEI"
 fi
 # Ein kurzer Befehl für später, zum Beispiel: torball-demo logs app
 cat > "/usr/local/bin/${NAME}" <<BEFEHL

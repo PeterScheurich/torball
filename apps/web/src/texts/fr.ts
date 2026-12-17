@@ -72,6 +72,10 @@ export const fr: Texts = {
     back: "Retour à la connexion",
   },
   link: {
+    titleEmail: "Confirmer la nouvelle adresse e-mail",
+    emailHello: (name: string, email: string) => `Bonjour ${name}, vous souhaitez désormais vous connecter avec ${email}.`,
+    emailConfirm: "Confirmer cette adresse",
+    emailDone: (email: string) => `C'est fait. Vous vous connectez désormais avec ${email}.`,
     titleInvite: "Accepter l'invitation",
     titleReset: "Choisir un nouveau mot de passe",
     checking: "Vérification du lien …",
@@ -84,6 +88,8 @@ export const fr: Texts = {
     hint: "Une longue phrase de plusieurs mots est sûre et facile à saisir. Les caractères spéciaux ne sont pas nécessaires.",
   },
   account: {
+    emailSent: (email: string) => `Nous avons envoyé un lien à ${email}. La nouvelle adresse ne compte qu'une fois ce lien ouvert.`,
+    emailWaiting: (email: string) => `En attente de confirmation : ${email}. Ouvrez le lien dans le courriel envoyé à cette adresse.`,
     title: "Mon compte",
     changePassword: "Changer le mot de passe",
     current: "Mot de passe actuel",
@@ -135,6 +141,9 @@ export const fr: Texts = {
   },
   users: {
     title: "Utilisateurs",
+    confirmLabel: "Votre mot de passe pour confirmer",
+    confirmHint:
+      "Nécessaire pour les invitations avec des droits étendus et pour les modifications d'autres comptes. Il reste uniquement sur cette page et n'est enregistré nulle part.",
     withTotp: "avec connexion à deux facteurs",
     totpOff: (name) => `Désactiver la connexion à deux facteurs de ${name}`,
     totpConfirm: (name) => `Désactiver la connexion à deux facteurs de ${name} ? Le mot de passe suffira alors. Ne le faites que si vous êtes sûr que ${name} l'a demandé en personne.`,
@@ -716,7 +725,7 @@ export const fr: Texts = {
     securities: { starttls: "STARTTLS (habituel, port 587)", tls: "TLS (port 465)", none: "Aucun (seulement dans votre propre réseau)" },
     portHint: "Vide signifie : le port habituel du chiffrement choisi.",
     mailPassword: "Mot de passe",
-    passwordSet: "Un mot de passe est enregistré. Il n'est jamais affiché. Une nouvelle saisie le remplace.",
+    passwordSet: "Un mot de passe est enregistré. Il n'est jamais affiché. Une nouvelle saisie le remplace. Si le serveur, le port, le chiffrement ou l'utilisateur change, il est supprimé et doit être saisi à nouveau.",
     passwordMissing: "Aucun mot de passe n'est encore enregistré.",
     test: "Envoyer un e-mail de test",
     testHint: (to: string) => `L'e-mail de test est envoyé à votre propre adresse, celle avec laquelle vous êtes connecté : ${to}. Il fonctionne aussi quand l'envoi est désactivé.`,
@@ -927,13 +936,15 @@ export const fr: Texts = {
   about: { intro: "Vous découvrez l'application ? Elle aide à préparer et à mener des tournois de torball.", link: "L'application en bref", footer: "À propos de l'application" },
   update: { text: "Une nouvelle version de l'application est disponible. Rechargez la page dès que vous avez terminé votre saisie.", reload: "Recharger", later: "Plus tard" },
   sync: {
+    full: "Le tournoi est plein : le serveur n'accepte plus de nouvelles entrées. La lecture et la suppression restent possibles. Veuillez contacter un administrateur.",
     synced: "Tout est sur le serveur.",
     pending: (n) => (n === 1 ? "1 modification n'est pas encore sur le serveur." : `${n} modifications ne sont pas encore sur le serveur.`),
     signedOut: "Vous n'êtes plus connecté. Vos saisies restent sur cet appareil et seront transmises dès que vous vous serez reconnecté.",
     signIn: "Se reconnecter",
     offline: "Pas de connexion au serveur. Les saisies sont enregistrées sur cet appareil.",
     rejected: (n) => (n === 1 ? "1 modification a été refusée par le serveur." : `${n} modifications ont été refusées par le serveur.`),
-    rejectedHint: "Cela arrive quand vos droits ont changé. La direction du tournoi peut vous aider.",
+    rejectedHint:
+      "Cela arrive quand vos droits ont changé ou quand quelqu'un d'autre a modifié la même entrée entre-temps. La direction du tournoi peut vous aider.",
   },
   protocol: {
     title: (a, b) => `Feuille de match : ${a} contre ${b}`,
@@ -1173,6 +1184,11 @@ export const fr: Texts = {
       "The code is wrong or was used already": "Le code est faux ou a déjà servi. Attendez le prochain.",
       "Too many wrong attempts, please wait a few minutes": "Trop de saisies erronées. Attendez quelques minutes.",
       "The current password is wrong": "Le mot de passe actuel est faux.",
+      "Your account has as many tournaments as it may have. Empty the trash or ask an admin": "Votre compte a déjà autant de tournois qu'il peut en avoir. Videz la corbeille ou demandez à un administrateur.",
+      "Your account has as many hall servers as it may have. Remove one you no longer use": "Votre compte a déjà autant de serveurs de salle qu'il peut en avoir. Retirez-en un dont vous n'avez plus besoin.",
+      "The server is busy, please try again in a moment": "Le serveur est très occupé en ce moment. Veuillez réessayer dans un instant.",
+      "Request from another page refused": "Cette demande ne venait pas de cette page et a été refusée. Rechargez la page et réessayez.",
+      "Please confirm with your password": "Veuillez saisir votre mot de passe ci-dessus pour confirmer.",
       "An account with this e-mail address exists already": "Il existe déjà un compte avec cette adresse e-mail.",
       "Name and a valid e-mail address are required": "Saisissez un nom et une adresse e-mail valable.",
       "The setting is not valid": "Cette saisie n'est pas valide et n'a pas été enregistrée.",

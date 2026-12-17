@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { api, errorText } from "../api.ts";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ApiError, api, errorText } from "../api.ts";
 import { useAuth } from "../auth.tsx";
 import { copyField } from "../copy.ts";
 import { PageHeading } from "../components/PageHeading.tsx";
@@ -24,6 +24,9 @@ export function UsersPage() {
   const [error, setError] = useState<string | null>(null);
   const [shared, setShared] = useState<{ name: string; link: string } | null>(null);
   const { message, announce } = useNotice();
+  // Rights for others need the own password (server rule). Kept for this page only.
+  const [password, setPassword] = useState("");
+  const passwordField = useRef<HTMLInputElement>(null);
 
   const load = () =>
     api<Listed[]>("GET", "/users")
@@ -46,6 +49,8 @@ export function UsersPage() {
       await load();
     } catch (err) {
       setError(errorText(err, t.errors));
+      const unconfirmed = err instanceof ApiError && ["Please confirm with your password", "The current password is wrong"].includes(err.message);
+      if (unconfirmed) passwordField.current?.focus();
     }
   }
 
@@ -55,7 +60,7 @@ export function UsersPage() {
     const f = Object.fromEntries(new FormData(form)) as { name: string; email: string; globalRole: string };
     await run(
       async () => {
-        const r = await api<{ link?: string; mailed: boolean }>("POST", "/users", f);
+        const r = await api<{ link?: string; mailed: boolean }>("POST", "/users", f.globalRole === "user" ? f : { ...f, password });
         form.reset();
         return r;
       },
@@ -68,6 +73,19 @@ export function UsersPage() {
     <section>
       <PageHeading>{t.users.title}</PageHeading>
       <p>{t.users.intro}</p>
+      <p>
+        <label htmlFor="confirm-password">{t.users.confirmLabel}</label>{" "}
+        <input
+          id="confirm-password"
+          ref={passwordField}
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.currentTarget.value)}
+          aria-describedby="confirm-password-hint"
+        />
+      </p>
+      <p id="confirm-password-hint">{t.users.confirmHint}</p>
 
       <h2>{t.users.invite}</h2>
       <form onSubmit={invite} className="wide-form">
@@ -154,7 +172,7 @@ export function UsersPage() {
                         value={u.globalRole}
                         onChange={(e) => {
                           const role = e.currentTarget.value;
-                          void run(() => api("PUT", `/users/${encodeURIComponent(u.id)}`, { globalRole: role }), u.name, t.users.roleSaved(u.name, t.users.roles[role] ?? role));
+                          void run(() => api("PUT", `/users/${encodeURIComponent(u.id)}`, { globalRole: role, password }), u.name, t.users.roleSaved(u.name, t.users.roles[role] ?? role));
                         }}
                       >
                         <option value="user">{t.users.roles.user}</option>
@@ -182,7 +200,7 @@ export function UsersPage() {
                         className="button-secondary small"
                         onClick={() => {
                           if (window.confirm(t.users.resetConfirm(u.name)))
-                            void run(() => api("POST", `/users/${encodeURIComponent(u.id)}/reset`), u.name, t.users.resetMailed(u.name));
+                            void run(() => api("POST", `/users/${encodeURIComponent(u.id)}/reset`, { password }), u.name, t.users.resetMailed(u.name));
                         }}
                       >
                         {t.users.reset(u.name)}
@@ -194,7 +212,7 @@ export function UsersPage() {
                         className="button-delete small"
                         onClick={() => {
                           if (window.confirm(t.users.totpConfirm(u.name)))
-                            void run(() => api("DELETE", `/users/${encodeURIComponent(u.id)}/totp`), u.name, t.users.totpGone(u.name));
+                            void run(() => api("DELETE", `/users/${encodeURIComponent(u.id)}/totp`, { password }), u.name, t.users.totpGone(u.name));
                         }}
                       >
                         {t.users.totpOff(u.name)}
@@ -207,7 +225,7 @@ export function UsersPage() {
                         onClick={() => {
                           if (!u.locked && !window.confirm(t.users.lockConfirm(u.name))) return;
                           void run(
-                            () => api("PUT", `/users/${encodeURIComponent(u.id)}`, { locked: !u.locked }),
+                            () => api("PUT", `/users/${encodeURIComponent(u.id)}`, { locked: !u.locked, password }),
                             u.name,
                             u.locked ? t.users.unlockedNow(u.name) : t.users.lockedNow(u.name),
                           );

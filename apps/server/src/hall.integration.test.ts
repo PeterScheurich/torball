@@ -163,3 +163,28 @@ test("the hall token only reaches the tournament it holds, and no design documen
   assert.equal(lost.json.releasedCentrally, true, JSON.stringify(lost.json));
   assert.equal((await hallAdmin("GET", `/api/tournaments/${other}`)).json.hall.state, "released");
 });
+
+// Security review 2026-12-17: the database proxy took the hall token alone. A hall of a locked account
+// kept reading and writing the tournament it held; every other hall route already refused it.
+test("a hall of a locked account gets nothing from the database either", { skip: !enabled }, async () => {
+  const link = await couch.get<{ token: string }>(`/tttest_h_system/link:central`);
+  const bearer = { authorization: `Bearer ${link!.token}` };
+  const id = (await lead("POST", "/api/tournaments", { name: "Gesperrt" })).json.id;
+  assert.equal((await hallAdmin("POST", `/api/link/checkout/${id}`)).status, 201);
+  const url = `${central.base}/db/${tournamentDbName("tttest_c_", id)}/tournament`;
+  assert.equal((await fetch(url, { headers: bearer })).status, 200);
+
+  const inst = (await couch.request<{ docs: { ownerId: string }[] }>("POST", "/tttest_c_system/_find", { selector: { docType: "instance" }, limit: 5 })).docs[0]!;
+  const ownerPath = `/tttest_c_system/${encodeURIComponent(inst.ownerId)}`;
+  const owner = (await couch.get<Record<string, unknown>>(ownerPath))!;
+  await couch.request("PUT", ownerPath, { ...owner, locked: true });
+  try {
+    assert.equal((await fetch(url, { headers: bearer })).status, 403);
+  } finally {
+    const now = (await couch.get<Record<string, unknown>>(ownerPath))!;
+    await couch.request("PUT", ownerPath, { ...now, locked: false });
+  }
+  assert.equal((await fetch(url, { headers: bearer })).status, 200);
+  assert.equal((await lead("DELETE", `/api/tournaments/${id}/checkout`)).status, 200);
+  await hallAdmin("POST", `/api/link/release/${id}`);
+});

@@ -42,7 +42,7 @@ const de: Help = {
       text: [
         "Hier stehen Spielzeit, Pausen, Anzahl der Felder, Punkte und Kadergröße. Aus Spielzeit und Pausen ergibt sich, wie lange ein Spiel das Feld belegt.",
         "Änderst du die Zeiten nach dem Erzeugen des Spielplans, bietet der Spielplan an, die Uhrzeiten anzupassen.",
-        "Die genaue Einstufung (B1, B2, B3) wird nur erfasst, wenn du sie einschaltest. Das sind Gesundheitsdaten. Sie erscheinen nie auf der öffentlichen Seite.",
+        "Die genaue Einstufung (B1, B2, B3) wird nur erfasst, wenn du sie einschaltest. Das sind Gesundheitsdaten. Sie erscheinen nie auf der öffentlichen Seite und kommen nur auf Geräte der Turnierleitung. Helfer-Geräte und Personen mit Leserechten sehen Namen und Nummern, aber keine Einstufung.",
         "Neue Turniere beginnen mit den Standardregeln. Die stehen in den Stammdaten, ändern können sie Administratoren.",
         "Die Reihenfolge bei Gleichstand legst du mit den Pfeilen fest.",
         "Sobald es ein Ergebnis oder ein Spielprotokoll gibt, sind die Regeln gesperrt. Vorher kannst du sie frei ändern oder mit „Standardregeln übernehmen“ auf die aktuelle Vorgabe setzen. War ein Ergebnis nur ein Versehen, gib die Regeln frei, indem du es wieder löschst. Ab demselben Zeitpunkt stehen auch die Gruppen, das digitale Protokoll und die begonnenen Spiele im Spielplan fest. Die Endrunde bleibt offen, bis ihr erstes Spiel beginnt.",
@@ -125,7 +125,7 @@ const de: Help = {
       title: "Abschließen und löschen",
       text: [
         "Sind alle Ergebnisse da, kannst du das Turnier in der Übersicht abschließen. Danach ist es nur noch lesbar. Die Turnierleitung kann es wieder öffnen.",
-        "Ein gelöschtes Turnier liegt 30 Tage im Papierkorb und lässt sich so lange wiederherstellen.",
+        "Ein gelöschtes Turnier liegt 30 Tage im Papierkorb und lässt sich so lange wiederherstellen. Ein Konto kann höchstens 100 Turniere haben, der Papierkorb zählt mit. Wer mehr braucht, leert den Papierkorb oder fragt einen Administrator.",
       ],
     },
     stammdaten: {
@@ -135,7 +135,7 @@ const de: Help = {
     halle: {
       title: "In der Halle ohne Internet",
       text: [
-        "Ein Rechner in der Halle kann das Turnier für den Spieltag übernehmen. Er braucht dafür eine eigene Installation und einmal eine Verbindung zum zentralen Server. Den Kopplungscode erzeugst du auf dem zentralen Server unter „Verwaltung“, „Hallen-Server“.",
+        "Ein Rechner in der Halle kann das Turnier für den Spieltag übernehmen. Er braucht dafür eine eigene Installation und einmal eine Verbindung zum zentralen Server. Den Kopplungscode erzeugst du auf dem zentralen Server unter „Verwaltung“, „Hallen-Server“. Ein Konto kann bis zu 10 Hallen-Server gekoppelt haben.",
         "Solange die Halle das Turnier hat, ist es auf dem zentralen Server gesperrt. Besteht eine Verbindung, gehen alle Änderungen von selbst dorthin. Nach dem Spieltag gibst du das Turnier zurück.",
         "Die Geräte der Helfer müssen im selben Netzwerk sein wie der Rechner in der Halle.",
         "Fällt der Rechner in der Halle aus, kann die Turnierleitung die Sperre auf dem zentralen Server aufheben. Es gilt dann der Stand, der zuletzt dort angekommen ist.",
@@ -160,8 +160,8 @@ const de: Help = {
     konto: {
       title: "Konto und Passwort",
       text: [
-        "Unter „Mein Konto“ änderst du deinen Namen, deine E-Mail-Adresse und dein Passwort und schaltest die Zwei-Faktor-Anmeldung ein. Ein langer Satz aus mehreren Wörtern ist ein gutes Passwort, Sonderzeichen sind nicht nötig.",
-        "Nach fünf falschen Versuchen ist die Anmeldung kurz gesperrt, bei weiteren Versuchen länger, höchstens 30 Minuten. Die Sperre endet von selbst.",
+        "Unter „Mein Konto“ änderst du deinen Namen, deine E-Mail-Adresse und dein Passwort und schaltest die Zwei-Faktor-Anmeldung ein. Ein langer Satz aus mehreren Wörtern ist ein gutes Passwort, Sonderzeichen sind nicht nötig. Verschickt der Server E-Mails, gilt eine neue Adresse erst, wenn du den Link in der Mail an diese Adresse öffnest.",
+        "Nach fünf falschen Versuchen ist die Anmeldung kurz gesperrt, bei weiteren Versuchen länger, höchstens 30 Minuten. Die Sperre endet von selbst. Auf einem Gerät, mit dem du dich schon einmal angemeldet hast, gilt sie nicht: Fremde, die dein Passwort raten, sperren dich so nicht aus.",
         "Passwort vergessen? Auf der Anmeldeseite kannst du einen Link anfordern. Verschickt der Server keine Mails, kann dir ein Administrator einen Link geben. Er kann auch die Zwei-Faktor-Anmeldung ausschalten, wenn du keinen Zugriff mehr auf die App hast.",
         "Ändert jemand anderes etwas an deinem Konto, siehst du beim nächsten Besuch einen Hinweis.",
       ],
@@ -173,6 +173,7 @@ const de: Help = {
         "Ein Benutzer legt eigene Turniere an und arbeitet in denen mit, die ihm freigegeben sind. Ein Manager darf außerdem Personen einladen, die Stammdaten ändern und Vorlagen für den Spielmodus speichern. Ein Administrator sieht alle Turniere und alle Konten und pflegt die Einstellungen.",
         "Auch ein Manager sieht fremde Turniere nur, wenn sie öffentlich sind oder ihm freigegeben wurden. In der Benutzerliste stehen bei ihm nur er selbst und die Personen, die er eingeladen hat.",
         "Administratoren können die Rolle einer Person ändern, einen Link für ein neues Passwort erzeugen und ein Konto sperren. Wer gesperrt wird, ist sofort auf allen Geräten abgemeldet.",
+        "Solche Änderungen an anderen Konten und Einladungen als Manager oder Administrator bestätigst du mit deinem eigenen Passwort. Das Feld dafür steht oben auf der Seite. So kann niemand, der kurz an deinem Gerät sitzt, Rechte verteilen.",
       ],
     },
     einstellungen: {
@@ -180,7 +181,7 @@ const de: Help = {
       text: [
         "Diese Seite sehen nur Administratoren. Du findest sie unter „Verwaltung“, „Einstellungen“.",
         "Wer die App selbst installiert, trägt dort zuerst seine Angaben für Impressum und Datenschutz ein. Beides ist öffentlich.",
-        "Für den E-Mail-Versand brauchst du die Zugangsdaten deines Mail-Anbieters und die Adresse der App. Schick zuerst eine Testmail an dich selbst und schalte den Versand danach ein.",
+        "Für den E-Mail-Versand brauchst du die Zugangsdaten deines Mail-Anbieters und die Adresse der App. Schick zuerst eine Testmail an dich selbst und schalte den Versand danach ein. Änderst du Server, Anschluss, Verschlüsselung oder Benutzer, gibst du das Passwort des Mail-Servers neu ein.",
         "Mit „Sicherung herunterladen“ bekommst du eine Datei mit allen Daten. Zurückspielen lässt sie sich auf dem Server mit dem Befehl „einspielen“.",
         "Kommt kein Administrator mehr in sein Konto, hilft auf dem Server der Befehl „notzugang“. Er zeigt einen Link für ein neues Passwort.",
       ],
@@ -225,7 +226,7 @@ const en: Help = {
       text: [
         "This is where you set playing time, breaks, number of fields, points and squad size. Playing time and breaks determine how long a game occupies the field.",
         "If you change the times after creating the schedule, the schedule offers to update its times.",
-        "The exact classification (B1, B2, B3) is only recorded if you switch it on. This is health data. It never appears on the public page.",
+        "The exact classification (B1, B2, B3) is only recorded if you switch it on. This is health data. It never appears on the public page and only reaches devices of the tournament lead. Helper devices and people with read rights see names and numbers, but no classification.",
         "New tournaments start with the standard rules. You find them in the master data, administrators can change them.",
         "You set the order after a tie with the arrows.",
         "As soon as there is a result or a match record, the rules are locked. Before that you can change them freely or use “Apply standard rules” to set the current defaults. If a result was only a mistake, delete it to unlock the rules. From the same moment the groups, the digital match record and the games that have begun are fixed too. The finals stay open until their first game begins.",
@@ -308,7 +309,7 @@ const en: Help = {
       title: "Closing and deleting",
       text: [
         "Once all results are in, you can close the tournament in the overview. After that it can only be read. The tournament management can open it again.",
-        "A deleted tournament stays in the trash for 30 days and can be restored during that time.",
+        "A deleted tournament stays in the trash for 30 days and can be restored during that time. An account can have up to 100 tournaments, the trash included. If you need more, empty the trash or ask an admin.",
       ],
     },
     stammdaten: {
@@ -318,7 +319,7 @@ const en: Help = {
     halle: {
       title: "At the venue without internet",
       text: [
-        "A computer at the venue can take over the tournament for the matchday. It needs its own installation and, once, a connection to the central server. You create the pairing code on the central server under “Administration”, “Venue server”.",
+        "A computer at the venue can take over the tournament for the matchday. It needs its own installation and, once, a connection to the central server. You create the pairing code on the central server under “Administration”, “Venue server”. An account can have up to 10 hall servers linked.",
         "While the venue holds the tournament, it is locked on the central server. Whenever there is a connection, all changes go there by themselves. After the matchday you return the tournament.",
         "The helpers' devices must be on the same network as the computer at the venue.",
         "If the computer at the venue breaks down, the tournament management can remove the lock on the central server. What arrived there last then counts.",
@@ -343,8 +344,8 @@ const en: Help = {
     konto: {
       title: "Account and password",
       text: [
-        "Under “My account” you change your name, email address and password and switch on two-factor sign-in. A long phrase made of several words is a good password, special characters are not needed.",
-        "After five wrong attempts, signing in is blocked briefly, and longer after further attempts, at most 30 minutes. The block ends by itself.",
+        "Under “My account” you change your name, email address and password and switch on two-factor sign-in. A long phrase made of several words is a good password, special characters are not needed. If the server sends e-mails, a new address counts only once you open the link in the mail to that address.",
+        "After five wrong attempts, signing in is blocked briefly, and longer after further attempts, at most 30 minutes. The block ends by itself. It does not apply on a device you have signed in with before: strangers guessing your password cannot lock you out this way.",
         "Forgot your password? You can request a link on the sign-in page. If the server does not send email, an administrator can give you a link. They can also switch off two-factor sign-in if you no longer have access to the app.",
         "If somebody else changes something about your account, you will see a notice on your next visit.",
       ],
@@ -356,6 +357,7 @@ const en: Help = {
         "A user creates tournaments of their own and works on those they have been given access to. A manager can also invite people, change the master data and save templates for the format. An administrator sees all tournaments and all accounts and looks after the settings.",
         "Managers too see other people's tournaments only if these are public or they have been given access. Their list of users shows only themselves and the people they invited.",
         "Administrators can change a person's role, create a link for a new password and lock an account. Whoever is locked is signed out on all devices immediately.",
+        "You confirm such changes to other accounts, and invitations as manager or administrator, with your own password. The field for it is at the top of the page. This way nobody who briefly uses your device can hand out rights.",
       ],
     },
     einstellungen: {
@@ -363,7 +365,7 @@ const en: Help = {
       text: [
         "Only administrators see this page. You find it under “Administration”, “Settings”.",
         "Whoever installs the app themselves first enters their details for the legal notice and the privacy page there. Both are public.",
-        "To send e-mails you need the access data from your mail provider and the address of the app. First send a test e-mail to yourself, then switch sending on.",
+        "To send e-mails you need the access data from your mail provider and the address of the app. First send a test e-mail to yourself, then switch sending on. If you change the server, port, encryption or user, enter the mail server's password again.",
         "“Download backup” gives you a file with all data. It can be put back on the server with the command “einspielen”.",
         "If no administrator can get into their account any more, the command “notzugang” on the server helps. It shows a link for a new password.",
       ],
@@ -408,7 +410,7 @@ const fr: Help = {
       text: [
         "Vous fixez ici le temps de jeu, les pauses, le nombre de terrains, les points et la taille des effectifs. Le temps de jeu et les pauses déterminent combien de temps un match occupe le terrain.",
         "Si vous modifiez les durées après la création du calendrier, celui-ci propose d'adapter les horaires.",
-        "La classification exacte (B1, B2, B3) n'est saisie que si vous l'activez. Ce sont des données de santé. Elles n'apparaissent jamais sur la page publique.",
+        "La classification exacte (B1, B2, B3) n'est saisie que si vous l'activez. Ce sont des données de santé. Elles n'apparaissent jamais sur la page publique et n'arrivent que sur les appareils de la direction du tournoi. Les appareils des aides et les personnes en lecture voient les noms et les numéros, mais pas la classification.",
         "Les nouveaux tournois commencent avec les règles standard. Elles se trouvent dans les données de base, les administrateurs peuvent les modifier.",
         "Vous fixez l'ordre en cas d'égalité avec les flèches.",
         "Dès qu'il y a un résultat ou une feuille de match, les règles sont verrouillées. Avant cela, vous pouvez les modifier librement ou reprendre les valeurs actuelles avec « Reprendre les règles standard ». Si un résultat était une erreur, supprimez-le pour déverrouiller les règles. À partir de ce moment, les groupes, la feuille de match numérique et les matchs commencés sont eux aussi fixés. La phase finale reste modifiable jusqu'au début de son premier match.",
@@ -491,7 +493,7 @@ const fr: Help = {
       title: "Clôturer et supprimer",
       text: [
         "Quand tous les résultats sont là, vous pouvez clôturer le tournoi dans l'aperçu. Il est ensuite en lecture seule. La direction du tournoi peut le rouvrir.",
-        "Un tournoi supprimé reste 30 jours dans la corbeille et peut être restauré pendant ce temps.",
+        "Un tournoi supprimé reste 30 jours dans la corbeille et peut être restauré pendant ce temps. Un compte peut avoir au plus 100 tournois, corbeille comprise. Pour en avoir plus, videz la corbeille ou demandez à un administrateur.",
       ],
     },
     stammdaten: {
@@ -501,7 +503,7 @@ const fr: Help = {
     halle: {
       title: "Dans la salle sans Internet",
       text: [
-        "Un ordinateur dans la salle peut reprendre le tournoi pour la journée. Il lui faut sa propre installation et, une fois, une connexion au serveur central. Vous créez le code d'association sur le serveur central sous « Gestion », « Serveur de salle ».",
+        "Un ordinateur dans la salle peut reprendre le tournoi pour la journée. Il lui faut sa propre installation et, une fois, une connexion au serveur central. Vous créez le code d'association sur le serveur central sous « Gestion », « Serveur de salle ». Un compte peut avoir jusqu'à 10 serveurs de salle couplés.",
         "Tant que la salle détient le tournoi, il est verrouillé sur le serveur central. Dès qu'il y a une connexion, toutes les modifications y sont envoyées automatiquement. Après la journée, vous rendez le tournoi.",
         "Les appareils des aides doivent être sur le même réseau que l'ordinateur de la salle.",
         "Si l'ordinateur de la salle tombe en panne, la direction du tournoi peut lever le verrou sur le serveur central. Les dernières données reçues font alors foi.",
@@ -526,8 +528,8 @@ const fr: Help = {
     konto: {
       title: "Compte et mot de passe",
       text: [
-        "Sous « Mon compte », vous changez votre nom, votre adresse e-mail et votre mot de passe et activez la connexion à deux facteurs. Une longue phrase de plusieurs mots est un bon mot de passe, les caractères spéciaux ne sont pas nécessaires.",
-        "Après cinq échecs, la connexion est bloquée brièvement, puis plus longtemps en cas de nouveaux échecs, au maximum 30 minutes. Le blocage se termine tout seul.",
+        "Sous « Mon compte », vous changez votre nom, votre adresse e-mail et votre mot de passe et activez la connexion à deux facteurs. Une longue phrase de plusieurs mots est un bon mot de passe, les caractères spéciaux ne sont pas nécessaires. Si le serveur envoie des e-mails, une nouvelle adresse ne compte qu'une fois le lien ouvert dans le courriel envoyé à cette adresse.",
+        "Après cinq échecs, la connexion est bloquée brièvement, puis plus longtemps en cas de nouveaux échecs, au maximum 30 minutes. Le blocage se termine tout seul. Il ne s'applique pas sur un appareil avec lequel vous vous êtes déjà connecté : des inconnus qui devinent votre mot de passe ne peuvent pas vous bloquer ainsi.",
         "Mot de passe oublié ? Vous pouvez demander un lien sur la page de connexion. Si le serveur n'envoie pas d'e-mails, un administrateur peut vous donner un lien. Il peut aussi désactiver la connexion à deux facteurs si vous n'avez plus accès à l'application.",
         "Si quelqu'un d'autre modifie votre compte, un avis s'affiche à votre prochaine visite.",
       ],
@@ -539,6 +541,7 @@ const fr: Help = {
         "Un utilisateur crée ses propres tournois et travaille dans ceux auxquels il a accès. Un gestionnaire peut aussi inviter des personnes, modifier les données de base et enregistrer des modèles de formule. Un administrateur voit tous les tournois et tous les comptes et gère les paramètres.",
         "Un gestionnaire aussi ne voit les tournois des autres que s'ils sont publics ou s'il y a accès. Sa liste d'utilisateurs ne contient que lui-même et les personnes qu'il a invitées.",
         "Les administrateurs peuvent changer le rôle d'une personne, créer un lien pour un nouveau mot de passe et bloquer un compte. Une personne bloquée est aussitôt déconnectée sur tous les appareils.",
+        "Vous confirmez ces modifications d'autres comptes, ainsi que les invitations en tant que gestionnaire ou administrateur, avec votre propre mot de passe. Le champ se trouve en haut de la page. Ainsi, personne qui utilise brièvement votre appareil ne peut distribuer des droits.",
       ],
     },
     einstellungen: {
@@ -546,7 +549,7 @@ const fr: Help = {
       text: [
         "Seuls les administrateurs voient cette page. Elle se trouve sous « Gestion », « Paramètres ».",
         "La personne qui installe elle-même l'application y saisit d'abord ses informations pour les mentions légales et la protection des données. Les deux sont publiques.",
-        "Pour envoyer des e-mails, il faut les données d'accès de votre fournisseur de messagerie et l'adresse de l'application. Envoyez d'abord un e-mail de test à vous-même, puis activez l'envoi.",
+        "Pour envoyer des e-mails, il faut les données d'accès de votre fournisseur de messagerie et l'adresse de l'application. Envoyez d'abord un e-mail de test à vous-même, puis activez l'envoi. Si vous changez le serveur, le port, le chiffrement ou l'utilisateur, saisissez à nouveau le mot de passe du serveur de messagerie.",
         "« Télécharger la sauvegarde » vous donne un fichier avec toutes les données. Il se restaure sur le serveur avec la commande « einspielen ».",
         "Si aucun administrateur n'accède plus à son compte, la commande « notzugang » sur le serveur aide. Elle affiche un lien pour un nouveau mot de passe.",
       ],
@@ -591,7 +594,7 @@ const it: Help = {
       text: [
         "Qui imposti tempo di gioco, pause, numero di campi, punti e numero di giocatori. Dal tempo di gioco e dalle pause risulta per quanto tempo una partita occupa il campo.",
         "Se cambi i tempi dopo aver creato il calendario, il calendario propone di adeguare gli orari.",
-        "La classificazione esatta (B1, B2, B3) viene registrata solo se la attivi. Sono dati sulla salute. Non compaiono mai nella pagina pubblica.",
+        "La classificazione esatta (B1, B2, B3) viene registrata solo se la attivi. Sono dati sulla salute. Non compaiono mai nella pagina pubblica e arrivano solo sui dispositivi della direzione del torneo. I dispositivi degli aiutanti e chi ha solo diritti di lettura vedono nomi e numeri, ma nessuna classificazione.",
         "I nuovi tornei iniziano con le regole standard. Si trovano nei dati di base, gli amministratori possono modificarle.",
         "L'ordine in caso di parità si imposta con le frecce.",
         "Appena c'è un risultato o un referto, le regole sono bloccate. Prima puoi cambiarle liberamente o impostare i valori attuali con «Applica le regole standard». Se un risultato era solo un errore, eliminalo per sbloccare le regole. Dallo stesso momento sono fissi anche i gironi, il referto digitale e le partite iniziate. La fase finale resta modificabile fino all'inizio della sua prima partita.",
@@ -674,7 +677,7 @@ const it: Help = {
       title: "Chiudere ed eliminare",
       text: [
         "Quando ci sono tutti i risultati puoi chiudere il torneo nella panoramica. Dopo si può solo leggere. La direzione del torneo può riaprirlo.",
-        "Un torneo eliminato resta 30 giorni nel cestino e in questo periodo può essere ripristinato.",
+        "Un torneo eliminato resta 30 giorni nel cestino e in questo periodo può essere ripristinato. Un account può avere al massimo 100 tornei, cestino compreso. Se ne servono di più, svuota il cestino o chiedi a un amministratore.",
       ],
     },
     stammdaten: {
@@ -684,7 +687,7 @@ const it: Help = {
     halle: {
       title: "In palestra senza Internet",
       text: [
-        "Un computer in palestra può prendere in carico il torneo per la giornata di gara. Ha bisogno di una propria installazione e, una volta, di una connessione al server centrale. Il codice di associazione lo crei sul server centrale sotto «Gestione», «Server di palestra».",
+        "Un computer in palestra può prendere in carico il torneo per la giornata di gara. Ha bisogno di una propria installazione e, una volta, di una connessione al server centrale. Il codice di associazione lo crei sul server centrale sotto «Gestione», «Server di palestra». Un account può avere fino a 10 server di palestra collegati.",
         "Finché il torneo è in palestra, sul server centrale è bloccato. Quando c'è una connessione, tutte le modifiche vi arrivano da sole. Dopo la giornata restituisci il torneo.",
         "I dispositivi degli aiutanti devono essere nella stessa rete del computer in palestra.",
         "Se il computer in palestra si guasta, la direzione del torneo può togliere il blocco sul server centrale. Vale allora l'ultimo stato arrivato lì.",
@@ -709,8 +712,8 @@ const it: Help = {
     konto: {
       title: "Account e password",
       text: [
-        "Sotto «Il mio account» cambi il nome, l'indirizzo e-mail e la password e attivi l'accesso a due fattori. Una frase lunga di più parole è una buona password, i caratteri speciali non servono.",
-        "Dopo cinque tentativi sbagliati l'accesso è bloccato per poco, con altri tentativi più a lungo, al massimo 30 minuti. Il blocco finisce da solo.",
+        "Sotto «Il mio account» cambi il nome, l'indirizzo e-mail e la password e attivi l'accesso a due fattori. Una frase lunga di più parole è una buona password, i caratteri speciali non servono. Se il server invia e-mail, un nuovo indirizzo vale solo dopo aver aperto il link nella mail inviata a quell'indirizzo.",
+        "Dopo cinque tentativi sbagliati l'accesso è bloccato per poco, con altri tentativi più a lungo, al massimo 30 minuti. Il blocco finisce da solo. Non vale su un dispositivo con cui hai già fatto l'accesso: chi prova a indovinare la tua password non può bloccarti così.",
         "Password dimenticata? Nella pagina di accesso puoi richiedere un link. Se il server non invia e-mail, un amministratore può darti un link. Può anche disattivare l'accesso a due fattori, se non hai più accesso all'app.",
         "Se qualcun altro cambia qualcosa nel tuo account, alla prossima visita vedi un avviso.",
       ],
@@ -722,6 +725,7 @@ const it: Help = {
         "Un utente crea i propri tornei e lavora in quelli a cui ha accesso. Un gestore può inoltre invitare persone, modificare i dati di base e salvare modelli di formula. Un amministratore vede tutti i tornei e tutti gli account e cura le impostazioni.",
         "Anche un gestore vede i tornei altrui solo se sono pubblici o se ha ricevuto l'accesso. Nel suo elenco degli utenti ci sono solo lui e le persone che ha invitato.",
         "Gli amministratori possono cambiare il ruolo di una persona, creare un link per una nuova password e bloccare un account. Chi viene bloccato è subito disconnesso da tutti i dispositivi.",
+        "Confermi queste modifiche ad altri account, e gli inviti come gestore o amministratore, con la tua password. Il campo si trova in alto nella pagina. Così nessuno che usa per poco il tuo dispositivo può distribuire diritti.",
       ],
     },
     einstellungen: {
@@ -729,7 +733,7 @@ const it: Help = {
       text: [
         "Solo gli amministratori vedono questa pagina. La trovi sotto «Gestione», «Impostazioni».",
         "Chi installa l'app da sé inserisce prima i propri dati per le note legali e la protezione dei dati. Entrambe sono pubbliche.",
-        "Per inviare e-mail servono i dati di accesso del tuo fornitore di posta e l'indirizzo dell'app. Invia prima un'e-mail di prova a te stesso, poi attiva l'invio.",
+        "Per inviare e-mail servono i dati di accesso del tuo fornitore di posta e l'indirizzo dell'app. Invia prima un'e-mail di prova a te stesso, poi attiva l'invio. Se cambi server, porta, cifratura o utente, inserisci di nuovo la password del server di posta.",
         "«Scaricare la copia di sicurezza» ti dà un file con tutti i dati. Si ripristina sul server con il comando «einspielen».",
         "Se nessun amministratore riesce più ad accedere al proprio account, sul server aiuta il comando «notzugang». Mostra un link per una nuova password.",
       ],

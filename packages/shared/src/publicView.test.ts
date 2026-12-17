@@ -59,3 +59,10 @@ test("teams keep the order in which they were added", () => {
   const list = [{ name: "B", pos: 1 }, { name: "A", pos: 2 }, { name: "Z" }, { name: "C" }];
   assert.deepEqual(inTeamOrder(list).map((x) => x.name), ["C", "Z", "B", "A"]);
 });
+
+// Security review 2026-12-17: a document only counts as a setting if it was stored as one.
+test("a result sitting on the release's id releases nothing", () => {
+  const forged = docs().map((d) => d);
+  forged.push({ _id: "setting:public", docType: "result", ...T, value: all } as never);
+  assert.equal(publicView(forged), null);
+});

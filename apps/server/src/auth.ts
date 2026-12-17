@@ -3,13 +3,33 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { createGate } from "./gate.ts";
 import { helperLinkId, sha256, type HelperLinkDoc, type HelperRole, type SessionDoc, type Store, type UserDoc } from "./store.ts";
 
-export const COOKIE = "tt_session";
+let secureCookies = false;
+/**
+ * Behind HTTPS the cookies carry a prefix the browser enforces: "__Host-" can only be set by this exact
+ * host over HTTPS for the whole path, so a neighbour page on the same domain cannot slip in a session
+ * of its own (it could set a plain "tt_session" for the whole domain). Without HTTPS (local network)
+ * the browser would refuse the prefix, so the plain name stays there.
+ */
+export function useSecureCookies(on: boolean) {
+  secureCookies = on;
+}
+/** "__Host-" for cookies on the whole path, "__Secure-" for those on a narrower one. */
+export const cookieName = (base: string, wholePath = true) => (secureCookies ? `${wholePath ? "__Host-" : "__Secure-"}${base}` : base);
+const sessionCookie = () => cookieName("tt_session");
 /** A session ends after 12 hours without activity. */
 export const IDLE_MS = 12 * 60 * 60 * 1000;
 const TOUCH_MS = 5 * 60 * 1000;
-const DUMMY_HASH = bcrypt.hashSync("timing-equaliser", 10);
+const HASH_ROUNDS = 12;
+/**
+ * Compared against when there is no account. Same cost as a real password, otherwise an unknown address
+ * answers measurably faster (security review 2026-12-17: it was 10 against 12).
+ */
+export const dummyHash = bcrypt.hashSync("timing-equaliser", HASH_ROUNDS);
+/** At most four checks at once, twenty more may wait (see gate.ts). */
+const checks = createGate(4, 20);
 
 export const MIN_PASSWORD = 12;
 /** Only real classics, on purpose: a list that refuses good passphrases ("sommer ...") does more harm than good. */
@@ -26,10 +46,10 @@ export function passwordProblem(pw: string, ctx: { name?: string; email?: string
   return null;
 }
 
-export const hashPassword = (pw: string) => bcrypt.hash(pw, 12);
+export const hashPassword = (pw: string) => checks(() => bcrypt.hash(pw, HASH_ROUNDS));
 
 /** Spends the time of a password check without checking anything (no timing hint). */
-export const burnTime = () => bcrypt.compare("x", DUMMY_HASH);
+export const burnTime = () => checks(() => bcrypt.compare("x", dummyHash));
 
 /** Escalating cooldown after five failures: 1, 2, 4 ... minutes, at most 30. */
 export function cooldownMinutes(failed: number) {
@@ -38,7 +58,7 @@ export function cooldownMinutes(failed: number) {
 
 /** Compares in constant time and spends the same bcrypt time when the account does not exist. */
 export async function checkPassword(user: UserDoc | null, pw: string) {
-  const ok = await bcrypt.compare(pw, user?.passwordHash ?? DUMMY_HASH);
+  const ok = await checks(() => bcrypt.compare(pw, user?.passwordHash ?? dummyHash));
   // Without a hash (invitation not yet accepted) the dummy comparison must never count.
   return !!user?.passwordHash && !user.locked && ok;
 }
@@ -61,16 +81,16 @@ export async function startSession(
   const token = randomBytes(32).toString("base64url");
   await store.put<SessionDoc>({ ...who, _id: `session:${sha256(token)}`, docType: "session", lastSeen: new Date().toISOString() });
   const keep = stay ? { maxAge: 7 * 24 * 60 * 60 } : {};
-  reply.setCookie(COOKIE, token, { path: "/", httpOnly: true, sameSite: "lax", secure, ...keep });
+  reply.setCookie(sessionCookie(), token, { path: "/", httpOnly: true, sameSite: "lax", secure, ...keep });
 }
 
 export async function endSession(store: Store, req: FastifyRequest, reply: FastifyReply) {
-  const token = req.cookies[COOKIE];
+  const token = req.cookies[sessionCookie()];
   if (token) {
     const s = await store.get<SessionDoc>(`session:${sha256(token)}`);
     if (s?._rev) await store.remove(s._id, s._rev);
   }
-  reply.clearCookie(COOKIE, { path: "/" });
+  reply.clearCookie(sessionCookie(), { path: "/", secure: secureCookies });
 }
 
 export interface Helper {
@@ -95,7 +115,7 @@ async function resolve(store: Store, s: SessionDoc): Promise<Who | null> {
 
 /** Resolves the session cookie, sliding the idle window. Null = not signed in. */
 export async function whoIs(store: Store, req: FastifyRequest): Promise<Who | null> {
-  const token = req.cookies[COOKIE];
+  const token = req.cookies[sessionCookie()];
   if (!token) return null;
   const s = await store.get<SessionDoc>(`session:${sha256(token)}`);
   if (!s) return null;
@@ -113,12 +133,12 @@ export async function whoIs(store: Store, req: FastifyRequest): Promise<Who | nu
 export const publicUser = (u: UserDoc) => ({ id: u._id, email: u.email, name: u.name, globalRole: u.globalRole, totp: !!u.totp });
 
 /** For the person themself. */
-export const ownUser = (u: UserDoc) => ({ ...publicUser(u), notices: u.notices ?? [], look: u.look });
+export const ownUser = (u: UserDoc) => ({ ...publicUser(u), notices: u.notices ?? [], look: u.look, emailPending: u.pendingEmail });
 
 /** For user lists: never hashes or counters. */
 export const listedUser = (u: UserDoc) => ({ ...publicUser(u), active: !!u.passwordHash, locked: !!u.locked, invitedBy: u.invitedBy });
 
 export const currentSessionId = (req: FastifyRequest) => {
-  const token = req.cookies[COOKIE];
+  const token = req.cookies[sessionCookie()];
   return token ? `session:${sha256(token)}` : undefined;
 };

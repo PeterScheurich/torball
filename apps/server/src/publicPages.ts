@@ -29,7 +29,7 @@ export function registerPublicPages(app: FastifyInstance, { cfg, couch, store }:
     if (!(await store.tournamentIndex(id))) return null;
     const db = `/${tournamentDbName(cfg.dbPrefix, id)}`;
     // Most tournaments are not public: ask for the one document that decides before reading them all.
-    if (!(await couch.get(`${db}/setting:public`))) return null;
+    if ((await couch.get<{ docType?: string }>(`${db}/setting:public`))?.docType !== "setting") return null;
     const all = await couch.get<{ rows: { doc: { _id: string } }[] }>(`${db}/_all_docs?include_docs=true`);
     return publicView((all?.rows ?? []).map((r) => r.doc));
   });

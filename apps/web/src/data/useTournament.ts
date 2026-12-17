@@ -124,9 +124,10 @@ export function useTournament(id: string) {
 
   const infoId = info?.id;
   const infoDb = info?.db;
+  const infoRole = info?.role;
   useEffect(() => {
     if (!infoId || !infoDb) return;
-    const opened = openTournamentDb(infoId, infoDb);
+    const opened = openTournamentDb(infoId, infoDb, infoRole);
     setDb(opened);
     let alive = true;
     // One change is reported several times (written, pushed, ...). Reads run one after the other and
@@ -157,7 +158,7 @@ export function useTournament(id: string) {
       off();
       opened.close();
     };
-  }, [infoId, infoDb]);
+  }, [infoId, infoDb, infoRole]);
 
   /** Fetch the info again (lock state may have changed on the server). */
   const reloadInfo = () => setVersion((v) => v + 1);

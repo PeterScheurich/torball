@@ -57,6 +57,8 @@ export interface Me {
   globalRole: "admin" | "manager" | "user";
   /** Two-factor sign-in is on. */
   totp?: boolean;
+  /** A new sign-in address waiting for the link sent there. */
+  emailPending?: string;
   notices?: { id: string; at: string; kind: "password" | "totpOn" | "totpOff" | "role" | "reset" | "email"; own: boolean; seen?: boolean }[];
   /** Missing until the person changes something. */
   look?: Look;

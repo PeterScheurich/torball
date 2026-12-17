@@ -14,6 +14,23 @@ PouchDB.plugin(httpAdapter).plugin(replication);
 // and the central server would refuse the hall's anyway.
 const ONLY_DATA = { selector: { docType: { $exists: true } } };
 
+/**
+ * The selector above runs on the other side. What arrives here is written as administrator, who may
+ * write design documents - a changed central server could replace this server's validation that way.
+ * So this side drops every document whose id starts with "_" itself (security review 2026-12-17).
+ */
+export function onlyTournamentDocs(body: string): string {
+  const payload = JSON.parse(body) as { docs?: unknown[] };
+  if (!Array.isArray(payload.docs)) return body;
+  const docs = payload.docs.filter((d) => {
+    const id = (d as { _id?: unknown } | null)?._id;
+    return typeof id === "string" && !id.startsWith("_");
+  });
+  return JSON.stringify({ ...payload, docs });
+}
+
+const DESIGN_PATH = /\/(_|%5F)design(\/|%2F)/i;
+
 export interface SyncStatus {
   running: boolean;
   /** Connection to the central server worked at the last attempt. */
@@ -34,6 +51,13 @@ export function createSyncManager(cfg: Config, log: FastifyBaseLogger) {
     new PouchDB(`${cfg.couchUrl}/${tournamentDbName(cfg.dbPrefix, id)}`, {
       auth: { username: cfg.couchAdminUser, password: cfg.couchAdminPassword },
       skip_setup: true,
+      fetch: async (url: string | Request, opts?: RequestInit) => {
+        const target = typeof url === "string" ? url : url.url;
+        const method = (opts?.method ?? "GET").toUpperCase();
+        if (method !== "GET" && method !== "HEAD" && DESIGN_PATH.test(target)) throw new Error("design documents are not replicated");
+        if (method === "POST" && /\/_bulk_docs(\?|$)/.test(target) && typeof opts?.body === "string") opts = { ...opts, body: onlyTournamentDocs(opts.body) };
+        return PouchDB.fetch(url, opts);
+      },
     });
 
   function remoteDb(link: Link, remoteName: string, status?: SyncStatus) {

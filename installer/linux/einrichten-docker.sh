@@ -77,6 +77,12 @@ if ! command -v docker >/dev/null; then
   systemctl enable --now docker >/dev/null 2>&1 || true
 fi
 docker compose version >/dev/null 2>&1 || fehler "Der Befehl docker compose fehlt. Bitte ergänze ihn nach der Anleitung auf docs.docker.com."
+# Ohne buildx baut Docker mit einem veralteten Teil, der irgendwann wegfällt. Noch geht es auch so, deshalb kein Abbruch.
+if ! docker buildx version >/dev/null 2>&1; then
+  schritt "Docker-Ergänzung buildx"
+  export DEBIAN_FRONTEND=noninteractive
+  { apt-get update -q && apt-get install -y -q --no-install-recommends docker-buildx; } || echo "Hinweis: buildx ließ sich nicht installieren. Es geht ohne weiter."
+fi
 command -v curl >/dev/null || fehler "Das Programm curl fehlt. Bitte mit apt-get install curl nachholen."
 
 schritt "Laufen Container auf diesem Rechner?"
@@ -114,8 +120,13 @@ chmod 755 "/usr/local/bin/${NAME}"
 cp "${HIER}/docker/compose.yml" "${ZIEL}/compose.yml"
 
 # Gebaut wird aus dem entpackten Paket; danach steckt die App im Image und das Paket kann weg.
-docker build -q -t "${NAME}-app" -f "${HIER}/docker/app.Dockerfile" "$HIER"
-docker build -q -t "${NAME}-couchdb" -f "${HIER}/docker/couchdb.Dockerfile" "$HIER"
+# Klappt es mit buildx nicht, zum Beispiel in manchem Proxmox-Container, versucht es den alten Weg.
+bauen() {
+  docker build -q -t "${NAME}-$1" -f "${HIER}/docker/$1.Dockerfile" "$HIER" ||
+    DOCKER_BUILDKIT=0 docker build -q -t "${NAME}-$1" -f "${HIER}/docker/$1.Dockerfile" "$HIER"
+}
+bauen app
+bauen couchdb
 "/usr/local/bin/${NAME}" up -d --remove-orphans
 
 STAND=""
